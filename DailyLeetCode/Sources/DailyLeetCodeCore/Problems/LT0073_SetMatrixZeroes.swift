@@ -44,7 +44,7 @@ public struct LT0073SetMatrixZeroes: LeetCodeTask {
     public let title = "矩阵置零"
     public let url = URL(string: "https://leetcode.cn/problems/set-matrix-zeroes/")!
     public let tags: [ProblemTag] = []
-    public let isEnabled = true
+    public let isEnabled = false
 
     public init() {}
 

@@ -54,6 +54,10 @@ public enum ProblemCatalog {
         LT0048RotateImage(),
         LT0073SetMatrixZeroes(),
         LT0289GameOfLife(),
+        LT0228SummaryRanges(),
+        LT0056MergeIntervals(),
+        LT0057InsertInterval(),
+        LT0452MinimumNumberOfArrowsToBurstBalloons(),
 
     ]
 }
