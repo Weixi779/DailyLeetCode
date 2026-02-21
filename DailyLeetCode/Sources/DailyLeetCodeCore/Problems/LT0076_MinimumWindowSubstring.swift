@@ -51,7 +51,7 @@ public struct LT0076MinimumWindowSubstring: LeetCodeTask {
     public let title = "最小覆盖子串"
     public let url = URL(string: "https://leetcode.cn/problems/minimum-window-substring/")!
     public let tags: [ProblemTag] = []
-    public let isEnabled = true
+    public let isEnabled = false
 
     public init() {}
     

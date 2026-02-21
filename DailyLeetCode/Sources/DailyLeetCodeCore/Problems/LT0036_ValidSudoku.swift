@@ -68,6 +68,55 @@ public struct LT0036ValidSudoku: LeetCodeTask {
     public let isEnabled = false
 
     public init() {}
+    
+    public func run() {
+        print(isValidSudoku([
+            ["5","3",".",".","7",".",".",".","."],
+            ["6",".",".","1","9","5",".",".","."],
+            [".","9","8",".",".",".",".","6","."],
+            ["8",".",".",".","6",".",".",".","3"],
+            ["4",".",".","8",".","3",".",".","1"],
+            ["7",".",".",".","2",".",".",".","6"],
+            [".","6",".",".",".",".","2","8","."],
+            [".",".",".","4","1","9",".",".","5"],
+            [".",".",".",".","8",".",".","7","9"]
+        ]))
+        print(isValidSudoku([
+            ["8","3",".",".","7",".",".",".","."],
+            ["6",".",".","1","9","5",".",".","."],
+            [".","9","8",".",".",".",".","6","."],
+            ["8",".",".",".","6",".",".",".","3"],
+            ["4",".",".","8",".","3",".",".","1"],
+            ["7",".",".",".","2",".",".",".","6"],
+            [".","6",".",".",".",".","2","8","."],
+            [".",".",".","4","1","9",".",".","5"],
+            [".",".",".",".","8",".",".","7","9"]
+        ]))
+    }
 
-    // TODO: 编写题解代码与本地调试入口
+    func isValidSudoku(_ board: [[Character]]) -> Bool {
+        var rows: [[Character]] = [[Character]](repeating: [Character](), count: 9)
+        var cols: [[Character]] = [[Character]](repeating: [Character](), count: 9)
+        var grids: [[Character]] = [[Character]](repeating: [Character](), count: 9)
+        
+        for x in board.indices {
+            for y in board[x].indices {
+                let value = board[x][y]
+                
+                if value == "." { continue }
+                
+                let grid = (x / 3 * 3) + (y / 3)
+                
+                guard !rows[x].contains(value), !cols[y].contains(value), !grids[grid].contains(value) else {
+                    return false
+                }
+                
+                rows[x].append(value)
+                cols[y].append(value)
+                grids[grid].append(value)
+            }
+        }
+        
+        return true
+    }
 }

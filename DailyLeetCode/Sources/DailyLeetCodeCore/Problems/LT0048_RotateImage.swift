@@ -1,0 +1,73 @@
+import Foundation
+
+/// # LeetCode 48. Rotate Image
+/// ## 旋转图像
+///
+/// - 难度: 中等
+/// - 链接: https://leetcode.cn/problems/rotate-image/
+///
+/// ## 描述
+/// 给定一个 *n* × *n* 的二维矩阵 `matrix` 表示一个图像。请你将图像顺时针旋转 90 度。
+///
+/// 你必须在**[原地](https://baike.baidu.com/item/%E5%8E%9F%E5%9C%B0%E7%AE%97%E6%B3%95)** 旋转图像，这意味着你需要直接修改输入的二维矩阵。**请不要** 使用另一个矩阵来旋转图像。
+///
+/// **示例 1：**
+/// ![](https://assets.leetcode.com/uploads/2020/08/28/mat1.jpg)
+///
+/// ```
+///
+/// 输入：matrix = [[1,2,3],[4,5,6],[7,8,9]]
+/// 输出：[[7,4,1],[8,5,2],[9,6,3]]
+/// ```
+///
+/// **示例 2：**
+/// ![](https://assets.leetcode.com/uploads/2020/08/28/mat2.jpg)
+///
+/// ```
+///
+/// 输入：matrix = [[5,1,9,11],[2,4,8,10],[13,3,6,7],[15,14,12,16]]
+/// 输出：[[15,13,2,5],[14,3,4,1],[12,6,8,9],[16,7,10,11]]
+/// ```
+///
+/// **提示：**
+///
+/// * `n == matrix.length == matrix[i].length`
+/// * `1 <= n <= 20`
+/// * `-1000 <= matrix[i][j] <= 1000`
+public struct LT0048RotateImage: LeetCodeTask {
+    public let id = "0048"
+    public let title = "旋转图像"
+    public let url = URL(string: "https://leetcode.cn/problems/rotate-image/")!
+    public let tags: [ProblemTag] = []
+    public let isEnabled = false
+
+    public init() {}
+    
+    public func run() {
+        var test1 = [[1,2,3],[4,5,6],[7,8,9]]
+        rotate(&test1)
+        print(test1)
+        var test2 = [[5,1,9,11],[2,4,8,10],[13,3,6,7],[15,14,12,16]]
+        rotate(&test2)
+        print(test2)
+    }
+
+    func rotate(_ matrix: inout [[Int]]) {
+        for x in matrix.indices {
+            for y in matrix[0].indices {
+                if x == y { break }
+                (matrix[x][y], matrix[y][x]) = (matrix[y][x], matrix[x][y])
+            }
+        }
+        
+        for row in matrix.indices {
+            var left = 0
+            var right = matrix[row].count - 1
+            while left < right {
+                (matrix[row][left], matrix[row][right]) = (matrix[row][right], matrix[row][left])
+                left += 1
+                right -= 1
+            }
+        }
+    }
+}

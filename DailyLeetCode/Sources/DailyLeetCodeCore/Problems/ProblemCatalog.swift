@@ -50,6 +50,10 @@ public enum ProblemCatalog {
         LT0003LongestSubstringWithoutRepeatingCharacters(),
         LT0076MinimumWindowSubstring(),
         LT0036ValidSudoku(),
+        LT0054SpiralMatrix(),
+        LT0048RotateImage(),
+        LT0073SetMatrixZeroes(),
+        LT0289GameOfLife(),
 
     ]
 }
