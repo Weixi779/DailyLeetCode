@@ -58,6 +58,11 @@ public enum ProblemCatalog {
         LT0056MergeIntervals(),
         LT0057InsertInterval(),
         LT0452MinimumNumberOfArrowsToBurstBalloons(),
+        LT0020ValidParentheses(),
+        LT0071SimplifyPath(),
+        LT0155MinStack(),
+        LT0150EvaluateReversePolishNotation(),
+        LT0224BasicCalculator(),
 
     ]
 }
