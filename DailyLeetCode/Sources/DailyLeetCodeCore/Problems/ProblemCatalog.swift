@@ -63,6 +63,14 @@ public enum ProblemCatalog {
         LT0155MinStack(),
         LT0150EvaluateReversePolishNotation(),
         LT0224BasicCalculator(),
+        LT0200NumberOfIslands(),
+        LT0130SurroundedRegions(),
+        LT0017LetterCombinationsOfAPhoneNumber(),
+        LT0077Combinations(),
+        LT0046Permutations(),
+        LT0039CombinationSum(),
+        LT0022GenerateParentheses(),
+        LT0079WordSearch(),
 
     ]
 }
