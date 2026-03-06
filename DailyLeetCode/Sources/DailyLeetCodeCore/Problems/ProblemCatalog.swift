@@ -71,6 +71,17 @@ public enum ProblemCatalog {
         LT0039CombinationSum(),
         LT0022GenerateParentheses(),
         LT0079WordSearch(),
+        LT0035SearchInsertPosition(),
+        LT0074SearchA2DMatrix(),
+        LT0162FindPeakElement(),
+        LT0033SearchInRotatedSortedArray(),
+        LT0206ReverseLinkedList(),
+        LT0019RemoveNthNodeFromEndOfList(),
+        LT0143ReorderList(),
+        LT0061RotateList(),
+        LT0002AddTwoNumbers(),
+        LT0146LruCache(),
+        LT0948SortAnArray(),
 
     ]
 }
