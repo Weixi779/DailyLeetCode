@@ -45,4 +45,4 @@ swift run leetcode list
 
 用 `swift test --filter LT0104` 只跑 104，`swift test` 跑全仓。三道初始练习都处于未作答状态。
 
-[AI 协作](AGENTS.md) · [旧工程](Archive/README-CN.md)
+[AI 协作](AGENTS.md) · [旧工程](.archive/README-CN.md)

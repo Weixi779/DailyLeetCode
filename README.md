@@ -45,4 +45,4 @@ Use a JSON string array such as `["104", "88", "https://leetcode.cn/problems/two
 
 Run `swift test --filter LT0104` for problem 104 or `swift test` for the full suite. All three practice problems start out skipped.
 
-[AI guidelines](AGENTS.md) · [Previous workspace](Archive/README.md)
+[AI guidelines](AGENTS.md) · [Previous workspace](.archive/README.md)

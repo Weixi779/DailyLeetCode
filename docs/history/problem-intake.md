@@ -76,7 +76,7 @@ public enum Difficulty: String, Sendable {
 
 ## LeetCodeGenerator
 
-沿用 [ProblemScaffoldGenerator](../../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Scaffolding/ProblemScaffoldGenerator.swift) 负责组织写入、[ProblemTemplateRenderer](../../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Scaffolding/ProblemTemplateRenderer.swift) 负责生成源码的分工。新路径不再写 `ProblemCatalog`。工具使用 [LeetCode 的调用约定](leetcode-kit.md) 输出文本，不需要导入题解 Target。
+沿用 [ProblemScaffoldGenerator](../../.archive/DailyLeetCode/Sources/DailyLeetCodeCore/Scaffolding/ProblemScaffoldGenerator.swift) 负责组织写入、[ProblemTemplateRenderer](../../.archive/DailyLeetCode/Sources/DailyLeetCodeCore/Scaffolding/ProblemTemplateRenderer.swift) 负责生成源码的分工。新路径不再写 `ProblemCatalog`。工具使用 [LeetCode 的调用约定](leetcode-kit.md) 输出文本，不需要导入题解 Target。
 
 | 用户动作 | 读取 | 允许写入 |
 | --- | --- | --- |

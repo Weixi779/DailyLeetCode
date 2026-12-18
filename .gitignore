@@ -25,6 +25,6 @@ DerivedData/
 .netrc
 
 # Keep the archived workspace definition, without per-user settings.
-!Archive/DailyLeetCode.xcworkspace/
-Archive/DailyLeetCode.xcworkspace/*
-!Archive/DailyLeetCode.xcworkspace/contents.xcworkspacedata
+!.archive/DailyLeetCode.xcworkspace/
+.archive/DailyLeetCode.xcworkspace/*
+!.archive/DailyLeetCode.xcworkspace/contents.xcworkspacedata

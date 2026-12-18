@@ -107,7 +107,7 @@ LT0104.verify {
 
 解法应能沿用平台给出的接口。不要为了本地方便给节点加上平台没有的协议遵循、字面量初始化或算法方法。测试侧负责把公开示例转换成输入，再把可直接观察的输出转成便于断言的值。遇到需要特殊引用关系的示例，按[生成边界](problem-intake.md#公开示例的生成边界)处理。
 
-参考归档中的 TreeNode 和 [ListNode](../../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Definition/ListNode.swift)。沿用 LeetCode Swift 模板的类名、可变属性、可选引用和初始化方法。保留 `TreeNode.val/left/right` 与 `ListNode.val/next`。层序数组与树、值数组与链表之间的转换留在测试侧，解法直接接收平台签名里的节点类型。算法训练本身需要手写的遍历、反转、搜索等逻辑留给解法。若将来采用参数化测试，可传入不可变的值数组，在验证时新建可变节点。
+参考归档中的 TreeNode 和 [ListNode](../../.archive/DailyLeetCode/Sources/DailyLeetCodeCore/Definition/ListNode.swift)。沿用 LeetCode Swift 模板的类名、可变属性、可选引用和初始化方法。保留 `TreeNode.val/left/right` 与 `ListNode.val/next`。层序数组与树、值数组与链表之间的转换留在测试侧，解法直接接收平台签名里的节点类型。算法训练本身需要手写的遍历、反转、搜索等逻辑留给解法。若将来采用参数化测试，可传入不可变的值数组，在验证时新建可变节点。
 
 ## 原型边界和下一步
 

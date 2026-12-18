@@ -52,11 +52,11 @@ extension LT0104 {
 
 建议先试最少的一条规则。**每次重刷打开一份只含新实现和测试入口的草稿，题面可直接对照，旧解保留在原处。** 先用独立文件验证体验，不要求每题都拆目录。若同文件能做到定位、滚动和测试失败跳转时都不意外露出旧解，也符合目标。空行和分隔符只解决了初次打开时的部分问题。
 
-用 [452](../../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Problems/LT0452_MinimumNumberOfArrowsToBurstBalloons.swift) 连做两次。第二次断网，保留第一次的代码和自己补的反例。再模拟每日一题命中同一题，确认可以继续未完成的草稿，也可以主动重做，两个动作都不覆盖旧解。
+用 [452](../../.archive/DailyLeetCode/Sources/DailyLeetCodeCore/Problems/LT0452_MinimumNumberOfArrowsToBurstBalloons.swift) 连做两次。第二次断网，保留第一次的代码和自己补的反例。再模拟每日一题命中同一题，确认可以继续未完成的草稿，也可以主动重做，两个动作都不覆盖旧解。
 
 ## 拉题和提交的证据边界
 
-[现有客户端](../../Archive/LeetCodeAPI/Sources/LeetCodeAPI/LeetCodeAPI.swift) 已请求题面和 `exampleTestcases`。前一轮匿名查询力扣中国站公开题目，还确认了以下可用数据。
+[现有客户端](../../.archive/LeetCodeAPI/Sources/LeetCodeAPI/LeetCodeAPI.swift) 已请求题面和 `exampleTestcases`。前一轮匿名查询力扣中国站公开题目，还确认了以下可用数据。
 
 | 数据 | 如何使用 |
 | --- | --- |

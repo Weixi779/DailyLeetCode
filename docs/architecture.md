@@ -2,7 +2,7 @@
 
 [日常操作](../README-CN.md) · [AI 协作](../AGENTS.md) · [Package.swift](../Package.swift)
 
-**一道题一个目录。题面和示例共享，每轮只新增一份解法。** 日常写题只需要打开 `Problems/`。旧工程留在 [Archive](../Archive/README-CN.md)，不参与编译、查重或轮次计算。
+**一道题一个目录。题面和示例共享，每轮只新增一份解法。** 日常写题只需要打开 `Problems/`。旧工程留在 [.archive](../.archive/README-CN.md)，不参与编译、查重或轮次计算。
 
 ## 重刷与多解
 
