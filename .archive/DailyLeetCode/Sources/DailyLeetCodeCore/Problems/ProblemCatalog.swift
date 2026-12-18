@@ -82,6 +82,8 @@ public enum ProblemCatalog {
         LT0002AddTwoNumbers(),
         LT0146LruCache(),
         LT0948SortAnArray(),
+        LT0104MaximumDepthOfBinaryTree(),
+        LT0102BinaryTreeLevelOrderTraversal(),
 
     ]
 }
