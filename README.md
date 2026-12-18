@@ -20,6 +20,6 @@ Use a different method name for a second `@Solution` in the same round. The pare
 
 ## Maintenance
 
-Run `swift test --filter LT0104` for problem 104, `swift test --filter LeetCodeTests` for library and macro tests, or `swift test` for all tests. All three practice problems start out skipped. Fetching, generating rounds and Xcode command plugins are planned.
+Run `swift test --filter LT0104` for problem 104, `swift test --filter LeetCodeTests` for library and macro tests, or `swift test` for all tests. All three practice problems start out skipped. The [LeetCodeAPI target](Sources/LeetCodeAPI/LeetCodeClient.swift) fetches public problems from leetcode.cn by number, slug or URL and reads the daily problem by Shanghai date. Run `swift test --filter LeetCodeAPITests` for offline checks. File generation, the CLI and Xcode plugins are planned.
 
 The [previous workspace](Archive/README.md) and past solutions live in `Archive/`. They are excluded from the root package and practice history. Run `scripts/dl.sh list --all` from `Archive/` to list the old problems.

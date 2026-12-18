@@ -20,6 +20,6 @@
 
 ## 维护
 
-`swift test --filter LT0104` 只跑 104，`swift test --filter LeetCodeTests` 验证库与宏，`swift test` 做完整回归。三题初始均为未作答。自动拉题、重刷生成器和 Xcode 插件尚未接入。
+`swift test --filter LT0104` 只跑 104，`swift test --filter LeetCodeTests` 验证库与宏，`swift test` 做完整回归。三题初始均为未作答。[LeetCodeAPI](docs/problem-intake.md#leetcodeapi) 已支持按展示题号、slug 和链接匿名取题，以及查询中国站每日一题。用 `swift test --filter LeetCodeAPITests` 离线验证。当前只返回题目数据，文件生成、CLI 和 Xcode 插件尚未接入。
 
 [旧工作区](Archive/README-CN.md) 和历史题解保存在 `Archive/`，不参与根 Package 构建和轮次计算。查看旧题可在 `Archive/` 下运行 `scripts/dl.sh list --all`。

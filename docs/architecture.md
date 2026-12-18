@@ -1,6 +1,6 @@
 # Swift 刷题工程架构
 
-2026-12-18 · 根 Swift Package 已接入宏和 104、88、1 三道练习题，旧工程已[归档](../Archive/README-CN.md)。下文描述目标工作流，当前可用能力见 [README](../README-CN.md)。
+2026-12-18 · 根 Swift Package 已接入宏、104、88、1 三道练习题和 [LeetCodeAPI](problem-intake.md#leetcodeapi)，旧工程已[归档](../Archive/README-CN.md)。下文描述目标工作流，当前可用能力见 [README](../README-CN.md)。
 
 **一道题一个父 Suite，每次重刷一个嵌套 Suite，每种解法一个函数。** 首刷直接写在题目类型里。重刷保留官方 Swift 函数签名，所有轮次共享同一份样例。
 

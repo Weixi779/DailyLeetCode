@@ -1,12 +1,23 @@
 # 从力扣链接到本地题目
 
-[返回架构](architecture.md) · 取题和生成分别由根 Package 内的两个 Target 负责。Xcode 命令插件和 CLI 共用生成器。
+[返回架构](architecture.md) · Phase 2 已实现取题。生成器、CLI 和 Xcode 插件是后续阶段的目标。
 
 指定题目时先按题号或链接中的 slug 查本地记录。已有题返回路径，重做只读本地模板。首次获取、明确刷新和每日一题查询才访问平台。这个流程独立于题解的编译结果。
 
 ## LeetCodeAPI
 
-目标是让调用方拿到一份可以直接用于 Swift 刷题的题目。保留 [LeetCodeClient](../Archive/LeetCodeAPI/Sources/LeetCodeAPI/LeetCodeAPI.swift) 的 `fetchProblem(from:)` 和 `fetchProblem(slug:)` 两个入口，目标返回值为 `Problem`。归档实现仍返回 `ProblemDetails`，新 Package 以展示题号为准，归档工程保留原接口。
+[LeetCodeClient](../Sources/LeetCodeAPI/LeetCodeClient.swift) 属于根 Package 的独立 Target。调用方只处理 [Problem、Example 和 DailyProblem](../Sources/LeetCodeAPI/Problem.swift)。请求固定发往力扣中国站，客户端使用临时会话，不读取浏览器、归档工程或环境文件里的凭据。
+
+```swift
+import LeetCodeAPI
+
+let client = LeetCodeClient()
+let tree = try await client.fetchProblem(id: "104")
+let merge = try await client.fetchProblem(slug: "merge-sorted-array")
+let today = try await client.fetchDailyProblem()
+```
+
+也可以传入题目 URL 调用 `fetchProblem(from:)`。只取链接里的 slug，忽略描述页后缀与计划参数。按数字题号查询时先从按展示题号排序的目录定位候选，核对题号后才请求详情。目录位置不匹配时回退到关键词搜索，非数字展示题号直接搜索。只接受前 50 个候选中唯一完全匹配的结果，详情中的题号和 slug 还须与候选一致。查不到时可直接用链接。
 
 ### 对外模型
 
@@ -57,9 +68,11 @@ public enum Difficulty: String, Sendable {
 
 例如 104 的 `[3,9,20,null,null,15,7]` 对应 `3`，`[1,null,2]` 对应 `2`。即使接口把两组输入倒序返回，配对也应保持不变。缺失或有歧义时保留原文并标明待核对，其他已配对的示例仍可生成断言。
 
-临时脚本在中国站的 1、15、20、88、104、146、206、452 共 8 道题上配对了全部 23 组公开示例，倒序输入也通过。初版曾把第 1 题正文里的“输入”误当成示例开头。这个实验只验证了样本上的提取和配对，尚未接入生成器，也未验证 Swift 代码生成。
+**Phase 2 实测。** 2026-12-18 用本阶段 Swift 客户端匿名请求中国站，1、15、20、88、104、146、206、452、912、1480、1603 及当日 3500 共 12 道题均取到 Swift 模板，31 组公开示例都匹配到输出。88 读到输出参数 0，1480 与 1603 返回不同的题号和 slug。实测只覆盖取题与示例配对，尚未生成或执行这些题的 Swift 断言。
 
-**先用固定响应做离线测试。** 覆盖 912 的两种 ID、1 的三组双参数输入、104 的 Swift 签名和中文输出、缺模板、缺翻译、无权限和网络错误。不要把临时接口故障变成本地算法失败。
+[题面解析](../Sources/LeetCodeAPI/Statement.swift) 使用 macOS Foundation 的 HTML 整理和节点查询能力。Markdown 和 [示例匹配](../Sources/LeetCodeAPI/StatementExample.swift) 分别读取原始节点。无法确认的输出保留在题面中，调用方检查 `expectedOutput` 是否为空。
+
+**离线回归。** `swift test --filter LeetCodeAPITests` 使用精简的固定响应， 覆盖 912 的两种 ID、1 的三组双参数输入、104 的 Swift 签名和中文输出、缺模板、缺翻译、无权限和网络错误。不要把临时接口故障变成本地算法失败。
 
 ## LeetCodeGenerator
 
@@ -106,7 +119,7 @@ leetcode list
 
 ### 每日一题
 
-`LeetCodeAPI` 查询中国站 `todayRecord`，返回平台日期和对应的 `Problem`。使用上海时区核对当天日期，记录缺失或不匹配时报告错误，不随意取第一条。不得用预置题目伪装成功。
+`LeetCodeAPI` 查询中国站 `todayRecord`，返回包含平台日期和对应 `Problem` 的 `DailyProblem`。使用上海时区核对当天日期，记录缺失或不匹配时报告错误，不随意取第一条。不得用预置题目伪装成功。
 
 - 当天第一次命中新题，走首次生成。若是以前练过的题，复用本地题面与共享验证，按同一命名规则新增空白 Round 文件。
 - 以平台日期和题目身份关联当天草稿。同日再次运行返回已有路径，避免覆盖编辑内容或重复追加。希望当天再写一次时显式用 `retry`。

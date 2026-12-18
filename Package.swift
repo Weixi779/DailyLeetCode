@@ -21,6 +21,8 @@ let package = Package(
     ],
     targets: [
         .target(name: "LeetCode", dependencies: ["LeetCodeMacros"]),
+        .target(name: "LeetCodeAPI"),
+        .testTarget(name: "LeetCodeAPITests", dependencies: ["LeetCodeAPI"]),
         .macro(
             name: "LeetCodeMacros",
             dependencies: [
