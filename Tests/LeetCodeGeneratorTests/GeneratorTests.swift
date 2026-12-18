@@ -1,3 +1,10 @@
+//
+//  GeneratorTests.swift
+//  LeetCode
+//
+//  Created by weixi on 2026/12/18.
+//
+
 import Foundation
 import Testing
 @testable import LeetCodeAPI
@@ -37,6 +44,10 @@ private func withStore(_ body: (ProblemStore) throws -> Void) throws {
         let second = try store.retry(updated)
         #expect(second.file.lastPathComponent == "LT0104+Round2.swift")
         let source = try String(contentsOf: second.file, encoding: .utf8)
+        for file in [first.file, shared, second.file] {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            #expect(text.hasPrefix("//\n//  \(file.lastPathComponent)\n//  LeetCode\n//\n//  Created by weixi on "))
+        }
         #expect(source.contains("extension LT0104"))
         #expect(source.contains("@Suite\n    struct Round2"))
         #expect(source.contains("unimplemented()"))

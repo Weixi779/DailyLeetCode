@@ -1,3 +1,10 @@
+//
+//  Problem.swift
+//  LeetCode
+//
+//  Created by weixi on 2026/12/18.
+//
+
 public struct Problem: Sendable {
     public let id: String
     public let slug: String

@@ -1,3 +1,10 @@
+//
+//  ProblemStore.swift
+//  LeetCode
+//
+//  Created by weixi on 2026/12/18.
+//
+
 import Foundation
 import LeetCodeAPI
 import SwiftParser
@@ -105,6 +112,22 @@ struct ProblemStore {
         return text.replacing(/[ \t]+(?=\r?\n)/, with: "")
     }
 
+    private static func swiftFile(_ filename: String, body: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy/MM/dd"
+        return """
+        //
+        //  \(filename)
+        //  LeetCode
+        //
+        //  Created by weixi on \(formatter.string(from: Date())).
+        //
+
+        \(body)
+        """
+    }
+
     func create(_ problem: Problem) throws -> Outcome {
         if let existing = try local(id: problem.id) {
             guard existing.slug == problem.slug else { throw GeneratorError("同一题号对应了不同来源") }
@@ -120,7 +143,8 @@ struct ProblemStore {
                 let examples = ExamplesRenderer(name: name, method: method, examples: problem.examples,
                                                 outputIndex: problem.outputParameterIndex)
                 if let source = examples.source {
-                    contents[name + "+Examples.swift"] = source
+                    let filename = name + "+Examples.swift"
+                    contents[filename] = Self.swiftFile(filename, body: source)
                     verified = true
                 }
                 if !examples.skipped.isEmpty { note = "未生成断言的示例：\(examples.skipped)" }
@@ -128,7 +152,8 @@ struct ProblemStore {
             } else {
                 note = "设计题，操作序列保留在题面，未生成断言"
             }
-            contents[name + ".swift"] = template.draft(name: name, verified: verified)
+            let filename = name + ".swift"
+            contents[filename] = Self.swiftFile(filename, body: template.draft(name: name, verified: verified))
         } else {
             note = "Swift 模板缺失或暂不支持，仅保存题面"
         }
@@ -183,7 +208,8 @@ struct ProblemStore {
                 verified = true
             }
         }
-        let text = template.draft(name: local.name, round: round, verified: verified)
+        let draft = template.draft(name: local.name, round: round, verified: verified)
+        let text = Self.swiftFile(file.lastPathComponent, body: draft)
         try Data(text.utf8).write(to: file, options: .withoutOverwriting)
         return Outcome(action: "RETRY", file: file, note: verified ? "" : "未绑定自动验证")
     }

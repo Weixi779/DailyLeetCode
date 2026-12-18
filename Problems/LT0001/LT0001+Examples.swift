@@ -1,3 +1,10 @@
+//
+//  LT0001+Examples.swift
+//  LeetCode
+//
+//  Created by weixi on 2026/12/18.
+//
+
 import Testing
 
 extension LT0001 {
