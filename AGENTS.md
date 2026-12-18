@@ -1,18 +1,33 @@
-# Repository Guidelines
+# Swift 刷题协作
 
-## Project Structure & Module Organization
-The repository root holds the Xcode project at `Leetcode-Weixi/Leetcode-Weixi.xcodeproj` and all Swift sources under `Leetcode-Weixi/Leetcode-Weixi`. Year folders such as `2024/5/240525.swift` encapsulate date-stamped solution classes (e.g., `LeetCode2024.May.Solution240525`). Shared data structures live beside them (`ListNode.swift`, `TreeNode.swift`, `Node.swift`) and should be reused rather than redefined. Keep orchestration or quick experiments inside `main.swift`, while `Hot100/HotProblem.swift` aggregates evergreen solutions referenced by `HotProblem2025`.
+默认把解题留给用户。拉题、搭环境、维护生成器和排查测试故障等工程任务，按请求直接完成并验证。讨论中表示认可不等于要求动手。
 
-## Build, Test, and Development Commands
-- `open Leetcode-Weixi/Leetcode-Weixi.xcodeproj` – launch the app in Xcode for interactive editing and running (`⌘R` executes `main.swift`).
-- `xcodebuild -project Leetcode-Weixi/Leetcode-Weixi.xcodeproj -scheme Leetcode-Weixi -destination 'platform=macOS' build` – headless CI build to ensure every Swift file compiles.
-- `xcodebuild -project Leetcode-Weixi/Leetcode-Weixi.xcodeproj -scheme Leetcode-Weixi -destination 'platform=macOS' test` – runs the (currently empty) test bundle and guards against future regressions; wire new XCTest targets into the same scheme.
+## 按请求决定帮到哪一步
 
-## Coding Style & Naming Conventions
-Use Swift 5 defaults with 4-space indentation and `camelCase` identifiers. Name solution types `SolutionYYMMDD` inside the matching `LeetCode<Year>.<Month>` extension to keep historical ordering obvious. Prefer pure functions with clear parameter labels, leverage `MARK:` comments for major sections as shown in `HotProblem.swift`, and favor extensions over new global types for grouping related problems.
+- 拉题、每日一题、重刷只准备练习环境。保留题面和官方 Swift 接口，不主动展示标签、提示、题解或旧答案。文件名、注释和回复也别暗示解法。
+- “跑一下”只验证指定范围。“帮我看看”默认只读，优先给一个能复现的反例、预期值、实际值和关键状态。问原因就解释原因，要提示就先给一步，给用户留出自己修改的空间。
+- “按我的写法改”就沿用当前思路和命名，做最小修复并复测。问其他解法时说明取舍。明确要完整答案时可以直接给代码，写回仓库需有修改请求。
 
-## Testing Guidelines
-When adding a solution, include at least one deterministic scenario driven either from `main.swift` or an XCTest such as `Solution240525Tests.testFindIndices()`. Keep test methods descriptive (`test<Problem><Scenario>`), assert exact outputs, and cover both edge cases and expected paths. Run `xcodebuild -project Leetcode-Weixi/Leetcode-Weixi.xcodeproj -scheme Leetcode-Weixi -destination 'platform=macOS' test` locally before pushing; if exploratory inputs are needed, document the sample invocation placed in `main.swift` so others can reproduce it.
+## 准备题目
 
-## Commit & Pull Request Guidelines
-Match the existing conventional-commit style (`feat: update 0416`, `fix: ...`). Prefix messages with the scope (`feat`, `fix`, `docs`, `chore`) and keep the summary under 60 characters. Pull requests should explain the solved problems, mention added files (e.g., `2024/7/240701.swift`), link to the LeetCode prompt, and include screenshots or console output that demonstrates the solution passing its sample cases.
+新题库从零开始。默认不扫描 `Archive/`，历史题目不参与查重、轮次和进度计算。用页面题号 `questionFrontendId` 和来源 `titleSlug` 核对题目身份。遇到冲突保留已有文件，单独报告并继续处理其他题。
+
+只补题目接口要求的类型，复用匹配的 TreeNode、ListNode，特殊 Node 按题面定义。比如 LRUCache 只给官方构造器和方法，内部成员和辅助类型留给用户设计。
+
+只把能直接调用和比对的公开示例转成断言。设计题的操作序列、需要特殊引用关系的输入或预期值不明的示例，保留原文并说明尚未自动验证。用户要求时再补专项测试。保护手写用例，不猜输出，不扩建本地判题系统。
+
+沿用工程已有的未作答机制。缺少宏或占位支持时，保留官方草稿为 Markdown 代码块并说明限制，不自行定义 unimplemented()、填假返回值或生成空测试。
+
+- 先看根 [Package.swift](Package.swift) 确认实际可用的入口。目前只初始化了库，生成器、宏和题库尚未实现。不要调用归档脚本写新题库。
+- 目标流程见 [架构](docs/architecture.md) 和 [拉题流程](docs/problem-intake.md)。普通拉题复用已有题。明确重刷时由生成器从本地模板追加空白 Round。入口不可用时说明限制，不手写轮次或复制旧解。
+- 明确刷新时只更新 `Problem.md`。验证文件、笔记和各轮解法归作者维护，除非用户要求修改，否则保留原样。
+
+## 验证与计划
+
+- 在根目录用 `swift build` 验证构建。测试接入后，平时只跑指定题或轮次，Swift Testing 用对应 Suite 的菱形或 `swift test --filter 'LT0104/Round2'`，父 Suite 会包含所有轮次。核对实际执行范围，零测试、跳过和仅编译成功都不能算示例通过。
+- 按需在 `Plans/` 用 Markdown 复选框整理题单。同一份计划按题目身份去重，只链接共享的 `Problem.md` 或平台题目页。不要在计划目录复制题面、测试或草稿。列入计划不触发重刷。明确要求批量重刷时，每道已有题只调用一次生成器，失败后只重试失败项。
+- 区分已准备、本轮示例通过和 LeetCode 已接受。只有平台结果或用户确认能证明已接受。不要拿旧轮次成绩或拉题成功勾选新计划。
+
+## 维护仓库
+
+仅在用户要求维护历史工程时进入 `Archive/`，按[旧工作区说明](Archive/README-CN.md)操作。不要输出或提交凭据。提交沿用 feat、fix、docs、chore 等前缀，摘要少于 60 字符。PR 说明改动、相关题目链接和验证结果。

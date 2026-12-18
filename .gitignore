@@ -17,3 +17,14 @@ Pods/
 # Swift Package Manager
 .build/
 .swiftpm/
+
+# Local builds and LeetCode credentials
+DerivedData/
+.leetcode.env
+.env
+.netrc
+
+# Keep the archived workspace definition, without per-user settings.
+!Archive/DailyLeetCode.xcworkspace/
+Archive/DailyLeetCode.xcworkspace/*
+!Archive/DailyLeetCode.xcworkspace/contents.xcworkspacedata

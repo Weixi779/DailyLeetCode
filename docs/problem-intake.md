@@ -1,0 +1,138 @@
+# 从力扣链接到本地题目
+
+[返回架构](architecture.md) · 取题和生成分别由根 Package 内的两个 Target 负责。Xcode 命令插件和 CLI 共用生成器。
+
+指定题目时先按题号或链接中的 slug 查本地记录。已有题返回路径，重做只读本地模板。首次获取、明确刷新和每日一题查询才访问平台。这个流程独立于题解的编译结果。
+
+## LeetCodeAPI
+
+目标是让调用方拿到一份可以直接用于 Swift 刷题的题目。保留 [LeetCodeClient](../Archive/LeetCodeAPI/Sources/LeetCodeAPI/LeetCodeAPI.swift) 的 `fetchProblem(from:)` 和 `fetchProblem(slug:)` 两个入口，目标返回值为 `Problem`。归档实现仍返回 `ProblemDetails`，新 Package 以展示题号为准，归档工程保留原接口。
+
+### 对外模型
+
+```swift
+public struct Problem: Sendable {
+    public let id: String
+    public let slug: String
+    public let title: String
+    public let difficulty: Difficulty
+    public let content: String
+    public let examples: [Example]
+    public let swiftTemplate: String?
+    public let outputParameterIndex: Int?
+}
+
+public struct Example: Sendable {
+    public let inputs: [String]
+    public let expectedOutput: String?
+}
+
+public enum Difficulty: String, Sendable {
+    case easy, medium, hard
+}
+```
+
+| 对外属性 | Target 内部转换 |
+| --- | --- |
+| `id`、`slug` | 使用展示题号 `questionFrontendId` 和 `titleSlug`。排序数组返回 "912"，内部 ID "948" 不外露。按 slug 匹配本地题目 |
+| `title`、`content` | 标题、题面分别优先中文，缺失时回退英文。题面转换为 Markdown，保留图片链接、示例与约束 |
+| `difficulty` | 将平台难度映射为枚举 |
+| `examples` | 每组输入对应一个 Example。参数按顺序保留平台文本，预期输出从题面提取，无法配对时为 nil |
+| `swiftTemplate` | 仅选取 `codeSnippets` 中 `langSlug == "swift"` 的原始代码，含节点注释。缺失时仍可阅读题面 |
+| `outputParameterIndex` | 解码 `metaData.output.paramindex`，从 0 开始。88 为 0，104 为 nil。nil 只表示平台未指定输出参数，不能据此推断所有 void 方法的行为 |
+
+平台响应类型（如 `GraphQL.Question`）、HTML 解析、语言选择和凭证处理留在 LeetCodeAPI 内部。公开题默认匿名读取，受限时明确报告，凭证不写入题库和日志。中国站的 104、88、912 已匿名取到上述数据，未验证全站覆盖。
+
+**Swift 签名以官方模板为准。** 104 的元数据写作 `TreeNode`，模板实际是 `TreeNode?`。88 的模板标明 `inout`，另由平台指定输出位置。生成工具用 SwiftSyntax 读取模板，API 无需依赖 SwiftSyntax，也不再维护一套函数与参数类型模型。
+
+### 新旧题号核对
+
+按页面题号或链接查找，先核对本地题面记录的来源 slug。查找范围仅限新题库，归档不参与去重或轮次计算。首次获取时由 API 返回展示题号和 slug，生成器据此检查目标路径。无法确认身份或目标路径已被另一题占用时，报告冲突，保留原文件。
+
+2026-12-18 在独立副本实测，旧脚手架把 `running-sum-of-1d-array`（1480）注册为 `LT1603`。页面上的 1603 是 `design-parking-system`。同一批输入中，1480 和它的链接应合并，1603 必须单独处理。旧文件保留原名，内部编号不进入新题库。
+
+### 公开示例如何配对
+
+只采集公开示例，不请求隐藏用例。首次取题或手动刷新时，按题面示例块读取输入和输出，兼容 `pre` 和 `example-block`。按参数顺序解析输入，保留字符串内容和数组顺序，与 `exampleTestcaseList` 中的整组参数匹配。不能仅按列表下标拼接，也不能用待测解法的结果填充预期值。
+
+例如 104 的 `[3,9,20,null,null,15,7]` 对应 `3`，`[1,null,2]` 对应 `2`。即使接口把两组输入倒序返回，配对也应保持不变。缺失或有歧义时保留原文并标明待核对，其他已配对的示例仍可生成断言。
+
+临时脚本在中国站的 1、15、20、88、104、146、206、452 共 8 道题上配对了全部 23 组公开示例，倒序输入也通过。初版曾把第 1 题正文里的“输入”误当成示例开头。这个实验只验证了样本上的提取和配对，尚未接入生成器，也未验证 Swift 代码生成。
+
+**先用固定响应做离线测试。** 覆盖 912 的两种 ID、1 的三组双参数输入、104 的 Swift 签名和中文输出、缺模板、缺翻译、无权限和网络错误。不要把临时接口故障变成本地算法失败。
+
+## LeetCodeGenerator
+
+沿用 [ProblemScaffoldGenerator](../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Scaffolding/ProblemScaffoldGenerator.swift) 负责组织写入、[ProblemTemplateRenderer](../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Scaffolding/ProblemTemplateRenderer.swift) 负责生成源码的分工。新路径不再写 `ProblemCatalog`。工具使用 [LeetCode 的调用约定](leetcode-kit.md) 输出文本，不需要导入题解 Target。
+
+| 用户动作 | 读取 | 允许写入 |
+| --- | --- | --- |
+| 首次打开 | 网络题目数据 | 初始化题面与模板、题目 Suite、验证文件 |
+| 再次打开 | 已有题面和解法 | 不改文件，不自动展示历史答案 |
+| 从空白重做 | 本地 Swift 模板、已有轮次 | 新建独立文件和嵌套 Suite，保留官方函数名与所有旧解 |
+| 手动刷新 | 平台最新题面与本地模板 | 仅更新 `Problem.md` 内的官方题面、来源与模板 |
+| 新增一种解法 | 当前 Suite | 作者直接添加带 `@Solution` 的函数即可 |
+
+**文件所有权。** 生成器只新建 Swift 文件。验证与所有轮次的解法从生成起归作者维护。刷新不改写任何 Swift 文件或笔记，不自动合并签名或样例变化。需要调整时由作者处理或明确委托 AI。
+
+**重刷命名。** 首刷直接写在题目类型里。下一轮编号从 2 开始，按已有最大轮次递增，不补零。文件名与类型名对应，如 `LT0104+Round2.swift` 中声明 `extension LT0104` 和嵌套的 `@Suite struct Round2`。不重命名首刷，不重写共享验证。若路径或类型名冲突，停止写入并报告。详见[重刷与多解](architecture.md#重刷与多解)。
+
+**处理未完成与失败。** 先准备完整内容再写入。首次生成遇到文件冲突或中断，不覆盖已有源码。缺少 Swift 签名时仍能看题，说明还缺什么。生成时列出未配对或无法转换为 Swift 的示例。没有可执行断言时，不能生成空测试显示通过。首刷、批量生成和重刷的函数体统一只写 `unimplemented()`。由 [解法宏](leetcode-kit.md#未作答占位)决定是否跳过，生成器不写启用开关或默认返回值。
+
+### 公开示例的生成边界
+
+按[默认不透露解法](architecture.md#默认不透露解法)生成文件。保留平台明示的输入类型和待实现接口。不要从题意、标签或题解推导辅助类型、存储属性、方法、文件名或注释。设计题保留官方类骨架，避免强行套用单函数模板。
+
+输入能按官方签名直接构造，且可以从返回值或平台明确指定的参数读取结果时，自动生成基本断言。例如 206 可以从值数组构造普通链表，比较返回链表的值序列。141 的 `pos` 仅描述环的位置，160 要求两个链表共享节点。不能可靠构造时保留原始示例，报告缺少的测试，避免生成多余参数或用错误的输入运行。
+
+备题到此即可。用户可以自行补写 `verify` 或原生测试，明确提出需要时 AI 再协助。特殊用例不会自动触发 AI 补写或生成专项判题器。
+
+**样例属于题目。** 首次拉题时把能转换的公开示例写入本题的 `verify`，默认生成 `#expect(actual == expected)`。88 读取调用后的数组。1 和 15 即使允许不同顺序，也直接展示比较差异。146 这类设计题保留操作序列，可按需手写测试。工具不推导特殊判题规则。
+
+## CLI
+
+`LeetCodeGenerator` 是唯一写题库的工具。以下是目标命令，根 Package 尚未实现 CLI。AI、终端、SSH 和 Xcode 共用同一套行为。
+
+```shell
+leetcode fetch 104 88 206
+leetcode fetch https://leetcode.cn/problems/3sum/
+leetcode fetch --file interview-2027.json
+leetcode daily
+leetcode retry 104
+leetcode list
+```
+
+批量输入先核对题目身份，再按题去重。混合备题时，调用方用 `fetch` 创建新题或复用已有题，仅对明确要求重刷的已有题调用一次 `retry`。由生成器确定轮次和文件名。逐题报告新建、复用、新增轮次或失败，返回本地路径和可重试的错误。批量输入文件和人读的 Markdown 计划各自独立，生成器无需解析计划或推断学习进度。
+
+### 每日一题
+
+`LeetCodeAPI` 查询中国站 `todayRecord`，返回平台日期和对应的 `Problem`。使用上海时区核对当天日期，记录缺失或不匹配时报告错误，不随意取第一条。不得用预置题目伪装成功。
+
+- 当天第一次命中新题，走首次生成。若是以前练过的题，复用本地题面与共享验证，按同一命名规则新增空白 Round 文件。
+- 以平台日期和题目身份关联当天草稿。同日再次运行返回已有路径，避免覆盖编辑内容或重复追加。希望当天再写一次时显式用 `retry`。
+- 仅在成功写入后记录对应关系。文件冲突或记录指向缺失文件时说明原因，不覆盖已有内容。
+
+## Xcode
+
+使用随包提供的 SwiftPM Command Plugin。右键 Package 根节点选择命令，保留默认输入并点 Run。手动从导航器打开文件即可。Xcode 的 Run 和权限弹窗是实际操作的一部分。
+
+| 入口 | 用户输入 | 生成器动作 |
+| --- | --- | --- |
+| `DailyProblem` | 无需展开 Arguments | `daily` |
+| `OpenProblem` | Arguments 传题号或链接 | `fetch` |
+| `RetryProblem` | Arguments 明确传本地题号 | `retry`，离线执行 |
+
+插件用 `ArgumentExtractor` 消化 Xcode 附加的 `--target`，不猜当前编辑的文件。104 实验中，插件及其子进程均未读到受控剪贴板文本。显式参数可以传入完整链接。Behavior 无需作为默认安装步骤。
+
+取题需要包目录写入和网络权限。104 实验中本机 HTTPS 经代理转发，仅声明 443 会失败。临时实验增加本机代理端口后请求成功，正式实现需考虑不同网络环境。离线重刷只需包目录写入权限。自动分屏、光标定位和在线提交均不影响生成成功。
+
+### 2026-12-18 Xcode 实验
+
+在 Xcode 27.2 的独立临时包中，右键包根节点 → `DailyProblem` → Run，Arguments 保持折叠。实验逐次批准写入和联网，未勾选 “Don’t ask again”。无需复制链接、打开终端或切换 Scheme。生成后手动展开题目目录。
+
+- 匿名查询中国站 `todayRecord`，按上海日期选中 [3500 · 将数组分割为子数组的最小代价](https://leetcode.cn/problems/minimum-cost-to-divide-array-into-subarrays/description/)。Xcode 自动发现 `Problem.md`、`LT3500.swift` 和 `LT3500+Examples.swift`。
+- 编辑并保存草稿后再次执行，日志显示 `REUSED 2026-12-18 LT3500 unchanged`。三个文件校验值不变，未新增实现。
+- 生成时未切换运行设备。测试时选择 My Mac，点击 Suite 菱形，原生 Swift Testing 的一项测试执行两条断言。这次早期实验用 `Issue.record` 并返回 0 占位（现已选用 `unimplemented()`），测试报告记录了未完成和预期 110、985 的两处差异。
+- 实验限定为当天的双数组加整数签名和整数输出，使用原生 `@Test`。尚未验证其他题型、跨日重复、离线失败恢复或正式宏集成。
+
+**可执行文件名**。首次实验将 Product 命名为 `leetcode`、Target 命名为 `LeetCodeGenerator`，插件按 Target 名查找工具，Xcode 报找不到可执行文件。两者同名为 `LeetCodeGenerator` 后成功。正式落地时若保留短命令 `leetcode`，需在 Xcode 和独立 CLI 同时验证名称与路径。验收以插件运行日志和产物为准，仅看到 Build Succeeded 不够。
