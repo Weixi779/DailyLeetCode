@@ -2,12 +2,24 @@
 
 [English](README.md) · [架构设计](docs/architecture.md)
 
-用 Xcode 打开根目录的 [Package.swift](Package.swift)，或在仓库根目录运行 `swift build`。需要 Swift 6.2 或更高版本，最低部署版本为 macOS 14。
+用 Xcode 打开根目录的 [Package.swift](Package.swift)，选择 `LeetCode` 和 My Mac。当前验证环境为 Xcode 27.2、Swift 6.4.2 和 SwiftSyntax 604.0.0，最低部署版本为 macOS 14。
 
-目前只有可构建的 `LeetCode` 库骨架，尚无外部依赖、题目或测试。下一步用 104 验证 Swift Testing 和 `@Solution`。拉题命令和 Xcode 插件仍在设计中。
+## 开始写题
 
-> 新版 Swift Testing 工作流中，如果某道题没写完导致其他题也无法编译，在 Xcode 里选中整个未完成的函数（含 `@Solution`），按 `⌘ /` 临时注释，回来时再按一次即可恢复。
+| 题面 | 打开解法 |
+| --- | --- |
+| [104 · 二叉树的最大深度](Problems/LT0104/Problem.md) | [LT0104.swift](Problems/LT0104/LT0104.swift) |
+| [88 · 合并两个有序数组](Problems/LT0088/Problem.md) | [LT0088.swift](Problems/LT0088/LT0088.swift) |
+| [1 · 两数之和](Problems/LT0001/Problem.md) | [LT0001.swift](Problems/LT0001/LT0001.swift) |
 
-## 历史工程
+把 `unimplemented()` 替换成自己的实现，点 `@Suite` 左边的菱形。只保留占位调用时显示跳过，无需手动启用。普通函数调用不会触发测试。
 
-[旧工作区](Archive/README-CN.md) 和历史题解保存在 `Archive/`，不参与根 Package 的构建和轮次计算。归档说明保留原文，其中的仓库根目录现在是 `Archive/`。查看旧题请运行 `cd Archive`，再运行 `scripts/dl.sh list --all`。其他命令以 `scripts/dl.sh` 为准。
+同一轮可再写一个不同名的 `@Solution`。父 Suite 跑整题，嵌套 Round 的菱形只跑该轮。可在 Test Navigator 中单独运行某个解法。公开示例放在同目录的 `+Examples.swift`，可自行添加反例。结果默认直接比较，包括数组顺序，最终以力扣判题为准。
+
+> 如果没写完的代码导致其他题无法编译，选中整个未完成的函数（含 `@Solution`），按 `⌘ /` 临时注释，回来时再按一次即可恢复。
+
+## 维护
+
+`swift test --filter LT0104` 只跑 104，`swift test --filter LeetCodeTests` 验证库与宏，`swift test` 做完整回归。三题初始均为未作答。自动拉题、重刷生成器和 Xcode 插件尚未接入。
+
+[旧工作区](Archive/README-CN.md) 和历史题解保存在 `Archive/`，不参与根 Package 构建和轮次计算。查看旧题可在 `Archive/` 下运行 `scripts/dl.sh list --all`。

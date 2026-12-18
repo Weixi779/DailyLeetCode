@@ -11,7 +11,7 @@ func maxDepth(_ root: TreeNode?) -> Int
 
 在题目类型或它的扩展中给一个普通方法加上 `@Solution`，这就是一份可验证的解法。递归、辅助函数、成员状态都由作者控制。普通方法调用只执行原函数体。同一轮内用不同函数名区分解法。跨轮次可以保留相同的官方函数名。
 
-题目类型负责提供与该题匹配的 `static func verify`。以 104 为例，工具根据两组公开示例生成以下验证代码。
+题目类型负责提供与该题匹配的 `static func verify`。以 104 为例，[共享验证文件](../Problems/LT0104/LT0104+Examples.swift)使用两组公开示例。下方用构造器展示等价输入。
 
 ```swift
 import LeetCode
@@ -32,7 +32,7 @@ extension LT0104 {
 
 ## 宏生成测试入口
 
-建议首版只暴露这个宏声明。
+[库入口](../Sources/LeetCode/LeetCode.swift)只暴露一个解法宏。
 
 ```swift
 @attached(peer, names: suffixed(Examples))
@@ -48,7 +48,10 @@ public macro Solution() = #externalMacro(
 struct maxDepthExamples {
     @Test
     func check() {
-        LT0104.verify { LT0104().maxDepth($0) }
+        LT0104.verify {
+            let solution = LT0104()
+            return solution.maxDepth($0)
+        }
     }
 }
 ```
@@ -65,7 +68,10 @@ struct maxDepthExamples {
 宏从词法上下文分别确定题目类型和解法实例类型。首刷两者都是 `LT0104`。在 `extension LT0104` 中的 `@Suite struct Round2` 里，宏在 `Round2` 内生成同级测试类型，调用如下。
 
 ```swift
-LT0104.verify { LT0104.Round2().maxDepth($0) }
+LT0104.verify {
+    let solution = LT0104.Round2()
+    return solution.maxDepth($0)
+}
 ```
 
 各轮的 `maxDepthExamples` 位于各自作用域。每个样例创建当前轮次的新实例，所有轮次共用题目级的 `verify`。父 Suite 自动收集子 Suite，无需手工登记。
@@ -111,8 +117,11 @@ LT0104.verify { LT0104.Round2().maxDepth($0) }
 | 2026-12-18 临时 Swift 包 | 无参 `@Solution` 分别挂在 `struct LT0104` 的 DFS 和另一文件的 `extension LT0104` 的 BFS。按 LT0104 筛选得到两项测试。BFS 每层加二时，DFS 通过，BFS 的 6 和 4 分别未匹配 3 和 2。尚未在该变体上复测编辑器点击 |
 | 双属性对照 | `@Test(arguments:)` 会丢弃算法返回值。曾出现错误答案在算法入口显示通过。改写函数体能检测错误，但改变普通调用行为并引入警告。放弃这条路线 |
 
-下一轮先验证下面三件事，暂不向外增加配置参数。
+## Phase 1 验收
 
-1. **调用形状。** 覆盖可默认构造的题目结构体及其扩展里的嵌套轮次。拿两数之和、合并有序数组补测多参数、参数标签与 `inout` 透传。遇到不支持的签名，指出具体限制并允许直接写 `@Test`。
-2. **身份和状态。** 同一题两个不同函数名，另一题重复用 `dfs`。单独运行不串题。给实例加计数器，确认第二个样例从初始值开始。重复函数名不能悄悄漏测。
-3. **编辑体验。** 从新建文件直接进入 Xcode，确认索引完成后能点菱形。验证新生成的 Round 文件在索引后可以直接点子 Suite 菱形，并记录断言失败时的跳转位置。此前整文件替换曾导致标记暂时消失，原因未确定。
+2026-12-18，Xcode 27.2、Swift 6.4.2、SwiftSyntax 604.0.0。正式题库保留三个空白函数，真实实现和故障注入仅在独立副本中验证。
+
+- **104。** 实际点击第二轮、父 Suite、占位的第二轮、恢复实现的第二轮。四份 xcresult 分别记录 1 项通过、3 项通过、1 项跳过、1 项通过。让首刷返回 0 时，单跑第二轮仍通过，父 Suite 报首刷两组示例失败，定位到共享验证文件。再增加一个不同名的方法，四份解法可同时运行。同轮同名重载会因生成的测试类型重名而编译失败。嵌套轮次使用 `struct`。直接在嵌套 `class` 中声明解法会收到宏诊断，避免误跑外层同名方法。
+- **88 和 1。** 正确实现通过全部六组公开示例。把 88 改为空操作时两组失败，把 1 改为返回空数组时三组失败。
+- **库回归。** [实例与参数测试](../Tests/LeetCodeTests/SolutionTests.swift)覆盖普通调用、可变成员、跨轮同名、同轮多解、参数标签和 `inout`。[节点测试](../Tests/LeetCodeTests/NodesTests.swift)覆盖稀疏树与链表转换。节点助手只用于普通无环输入。
+- **编辑器。** 导航器中可同时看到 `Problem.md` 和解法。测试入口在 `@Suite` 左侧，单个方法可从 Test Navigator 运行。插件生成新文件后的索引体验留到插件接入时验证。

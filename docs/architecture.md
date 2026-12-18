@@ -1,6 +1,6 @@
 # Swift 刷题工程架构
 
-2026-12-18 · 根 Swift Package 已初始化，旧工程已[归档](../Archive/README-CN.md)。下文描述目标工作流，当前可用能力见 [README](../README-CN.md)。
+2026-12-18 · 根 Swift Package 已接入宏和 104、88、1 三道练习题，旧工程已[归档](../Archive/README-CN.md)。下文描述目标工作流，当前可用能力见 [README](../README-CN.md)。
 
 **一道题一个父 Suite，每次重刷一个嵌套 Suite，每种解法一个函数。** 首刷直接写在题目类型里。重刷保留官方 Swift 函数签名，所有轮次共享同一份样例。
 
@@ -53,7 +53,7 @@ struct LT0104 {
 | 单独调试 | Test Navigator 中对应解法的测试 | 这个函数的共享样例 |
 | 提交 Git 前回归 | `⌘U` | 当前 Scheme 的 Test Plan 所选目标 |
 
-日常点当前文件里的菱形。提交前在 Package Scheme 下用 `⌘U` 回归，核对测试范围是否覆盖 `Problems` 和 `Tests/` 下的基础设施测试。任何本地测试都不触发线上提交。
+日常点当前文件里的菱形。提交前在当前 `LeetCode` Scheme 下用 `⌘U` 回归，核对测试范围是否覆盖 `Problems` 和 `Tests/` 下的基础设施测试。任何本地测试都不触发线上提交。
 
 ## 未作答的解法自动跳过
 
@@ -121,7 +121,7 @@ Problems/LT0104/
 
 ## 一个 Swift Package
 
-根清单采用 Swift tools 6.2、Swift 6 语言模式和 macOS 14 部署目标。Phase 0 只声明无外部依赖的 `LeetCode` 库。Phase 1 接入宏时以本机 Swift 6.4 工具链和 SwiftSyntax 604.0.0 为首个验证组合，届时再添加依赖并提交解析版本。以下是目标布局。
+根清单采用 Swift tools 6.2、Swift 6 语言模式和 macOS 14 部署目标。Phase 1 使用 Swift 6.4.2 验证，SwiftSyntax 固定为 604.0.0。以下是目标布局。
 
 在 Xcode 打开仓库根目录的 `Package.swift`。新结构无需单独的 `.xcodeproj` 或 `.xcworkspace`。日常写题进 `Problems/`，维护基础设施才进 `Sources/` 和 `Tests/`。
 
@@ -176,7 +176,7 @@ flowchart LR
 | LeetCodeAPI | [提供面向 Swift 的题目数据](problem-intake.md#leetcodeapi)，隔离平台字段和 HTML 解析 |
 | LeetCodeGenerator | [解析官方 Swift 模板，创建、重刷和刷新题目](problem-intake.md#leetcodegenerator)，处理文件冲突 |
 
-**最小工程实验。** 在 Xcode 27.2 环境中，`xcodebuild` 直接从临时 Package 根目录运行，使用自动生成的 `LeetCode-Package` Scheme 筛选 `Problems/LT0104`，Swift Testing 实际执行 1 项测试。同次实验的 `LeetCode` 库 Scheme 没有测试动作。在题解中放入编译错误后，单独构建生成器产品成功。尚未在完整依赖下验证编辑器菱形、新文件索引和焦点。
+**最小工程实验。** 在 Xcode 27.2 环境中，`xcodebuild` 直接从临时 Package 根目录运行，使用自动生成的 `LeetCode-Package` Scheme 筛选 `Problems/LT0104`，Swift Testing 实际执行 1 项测试。同次实验的 `LeetCode` 库 Scheme 没有测试动作。在题解中放入编译错误后，单独构建生成器产品成功。当前 Phase 1 仅有 `LeetCode` Scheme，已验证题库和库测试均可执行。插件新增文件后的索引与焦点留待插件接入时验证。
 
 取舍很具体。单个测试 Target 可以省去注册表、当前题目状态、动态修改工程文件和按题切换 Scheme。代价是别的题有编译错误时，这一题也跑不起来。新建草稿要能编译且明确显示未完成，不能把空实现算作通过。禁用测试也无法绕过编译错误。
 
