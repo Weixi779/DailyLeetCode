@@ -59,22 +59,29 @@ public struct LT0452MinimumNumberOfArrowsToBurstBalloons: LeetCodeTask {
     public init() {}
 
     func findMinArrowShots(_ points: [[Int]]) -> Int {
-        guard points.count > 0 else { return 0 }
-        
-        let points = points.sorted { a, b in
-            return a[1] == b[1] ? a[0] < b[0] : a[1] < b[1]
+        var result = 0
+        let points = points.sorted {
+            return $0[0] < $1[0]
         }
         
-        var arrows = 1
-        var shotX = points[0][1]
+        var minNumber = Int.min
         
-        for p in points.dropFirst() {
-            if p[0] > shotX {
-                arrows += 1
-                shotX = p[1]
+        for point in points {
+            if point[0] > minNumber {
+                result += 1
+                minNumber = point[1]
+            } else {
+                minNumber = min(minNumber, point[1])
             }
         }
         
-        return arrows
+        return result
+    }
+    
+    public func run() {
+        print(findMinArrowShots([[10,16],[2,8],[1,6],[7,12]]))
+        print(findMinArrowShots([[1,2],[3,4],[5,6],[7,8]]))
+        print(findMinArrowShots([[1,2],[2,3],[3,4],[4,5]]))
+        print(findMinArrowShots([[1,10], [2,3], [4,5]]))
     }
 }
