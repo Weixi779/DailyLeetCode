@@ -91,14 +91,27 @@ struct ProblemStore {
         return matches.first
     }
 
-    func list() throws -> [LocalProblem] {
-        try directories().map { try LocalProblem(directory: $0) }
+    func list(onInvalid: (String, Error) -> Void) throws -> [LocalProblem] {
+        try directories().compactMap { directory -> LocalProblem? in
+            do {
+                return try LocalProblem(directory: directory)
+            } catch {
+                onInvalid(directory.lastPathComponent, error)
+                return nil
+            }
+        }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    private func reusedDraft(_ file: URL, for local: LocalProblem) -> Outcome {
+        let examples = local.directory.appendingPathComponent(local.name + "+Examples.swift")
+        let note = files.fileExists(atPath: examples.path) ? "" : "没有共享示例文件，请手动确认测试"
+        return Outcome(action: "REUSED", file: file, note: note)
     }
 
     func reuse(_ local: LocalProblem) throws -> Outcome {
         if files.fileExists(atPath: local.draft.path) {
-            return Outcome(action: "REUSED", file: local.draft)
+            return reusedDraft(local.draft, for: local)
         }
         guard local.template == nil else { throw GeneratorError("\(local.name) 缺少首刷文件，已保留现状") }
         return Outcome(action: "REUSED", file: local.directory.appendingPathComponent("Problem.md"), note: "仅有题面")
@@ -263,7 +276,7 @@ struct ProblemStore {
             else { throw GeneratorError("每日记录与本地题目不匹配") }
             let file = local.directory.appendingPathComponent(filename)
             guard files.fileExists(atPath: file.path) else { throw GeneratorError("当日草稿已缺失：\(filename)") }
-            return Outcome(action: "REUSED", file: file)
+            return reusedDraft(file, for: local)
         }
         if let local, local.template == nil { return try reuse(local) }
         let outcome = try local.map(retry) ?? create(problem)

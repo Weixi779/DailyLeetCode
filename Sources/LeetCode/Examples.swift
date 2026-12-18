@@ -5,6 +5,8 @@
 //  Created by weixi on 2026/12/18.
 //
 
+import Testing
+
 /// Conversion between public example data and LeetCode's node types.
 public enum Examples {
     public static func tree(_ levels: [Int?]) -> TreeNode? {
@@ -34,9 +36,14 @@ public enum Examples {
 
     public static func levels(_ root: TreeNode?) -> [Int?] {
         var nodes = [root]
+        var visited = Set<ObjectIdentifier>()
         var index = 0
         while index < nodes.count {
             if let node = nodes[index] {
+                guard visited.insert(ObjectIdentifier(node)).inserted else {
+                    Issue.record("返回的树中有环或多个位置引用同一节点")
+                    return []
+                }
                 nodes.append(node.left)
                 nodes.append(node.right)
             }
@@ -54,8 +61,13 @@ public enum Examples {
 
     public static func values(_ head: ListNode?) -> [Int] {
         var values: [Int] = []
+        var visited = Set<ObjectIdentifier>()
         var node = head
         while let current = node {
+            guard visited.insert(ObjectIdentifier(current)).inserted else {
+                Issue.record("返回的链表中有环")
+                return []
+            }
             values.append(current.val)
             node = current.next
         }

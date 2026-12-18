@@ -24,3 +24,18 @@ import Testing
     #expect(Examples.values(Examples.list([1, 2])) == [1, 2])
     #expect(Examples.values(Examples.list([])).isEmpty)
 }
+
+@Test func repeatedReferencesFailEvenWhenExpectingEmptyOutput() {
+    let head = ListNode(1)
+    head.next = head
+    defer { head.next = nil }
+    withKnownIssue("链表自环") { _ = Examples.values(head) }
+
+    let root = TreeNode(1)
+    root.left = TreeNode(1)
+    root.left?.right = root
+    defer { root.left?.right = nil }
+    withKnownIssue("子节点指向祖先") { _ = Examples.levels(root) }
+    #expect(Examples.values(Examples.list([1, 1])) == [1, 1])
+    #expect(Examples.levels(Examples.tree([1, 1, 1])) == [1, 1, 1])
+}

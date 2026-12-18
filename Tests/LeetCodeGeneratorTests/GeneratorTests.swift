@@ -168,3 +168,33 @@ private func withStore(_ body: (ProblemStore) throws -> Void) throws {
         #expect(try store.retry(local).file.lastPathComponent == "LT0104+Round2.swift")
     }
 }
+
+@Test func listReportsBrokenDirectoriesAndKeepsValidProblems() throws {
+    try withStore { store in
+        _ = try store.create(problem())
+        try FileManager.default.createDirectory(at: store.root.appendingPathComponent("LT0123"),
+                                                 withIntermediateDirectories: false)
+        var skipped = [String]()
+        let items = try store.list { name, _ in skipped.append(name) }
+        #expect(skipped == ["LT0123"])
+        #expect(items.map(\.id) == ["104"])
+    }
+}
+
+@Test func duplicateInputsAreRemovedBeforeLookup() {
+    let link = "https://leetcode.cn/problems/two-sum/description/?from=test"
+    let inputs = ["LT0123", "123", "0123", "123", link, "https://leetcode.com/problems/two-sum/", "88", "LT0123"]
+    #expect(Command.uniqueInputs(inputs) == ["LT0123", "123", link, "88"])
+}
+
+@Test func reuseReportsMissingExamplesForFetchAndDaily() throws {
+    try withStore { store in
+        let daily = DailyProblem(date: "2026-12-18", problem: problem("class Cache { init(_ size: Int) {} }"))
+        _ = try store.daily(daily)
+        #expect(try store.create(daily.problem).note.contains("没有共享示例"))
+        #expect(try store.daily(daily).note.contains("没有共享示例"))
+        let round = DailyProblem(date: "2026-12-19", problem: daily.problem)
+        _ = try store.daily(round)
+        #expect(try store.daily(round).note.contains("没有共享示例"))
+    }
+}
