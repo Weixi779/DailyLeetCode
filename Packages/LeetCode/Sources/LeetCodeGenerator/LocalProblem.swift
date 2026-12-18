@@ -76,7 +76,7 @@ struct LocalProblem {
             return Outcome(action: "REUSED", file: directory.appendingPathComponent("Problem.md"),
                            note: "第 \(id) 题已存在，仅有题面")
         }
-        var note = "第 \(id) 题已存在，已复用原文件。重刷请运行 RetryProblem 或 leetcode retry \(id)"
+        var note = "第 \(id) 题已存在，已复用原文件。重刷请运行 RetryProblem 或 ./scripts/leetcode retry \(id)"
         let examples = directory.appendingPathComponent(name + "+Examples.swift")
         if !FileManager.default.fileExists(atPath: examples.path) {
             note += " · 没有共享示例文件，请手动确认测试"

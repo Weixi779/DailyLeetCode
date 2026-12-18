@@ -28,3 +28,12 @@ DerivedData/
 !.archive/DailyLeetCode.xcworkspace/
 .archive/DailyLeetCode.xcworkspace/*
 !.archive/DailyLeetCode.xcworkspace/contents.xcworkspacedata
+
+# Track the project dependency lock without Xcode user state.
+!LeetCode.xcodeproj/project.xcworkspace/
+LeetCode.xcodeproj/project.xcworkspace/*
+!LeetCode.xcodeproj/project.xcworkspace/xcshareddata/
+LeetCode.xcodeproj/project.xcworkspace/xcshareddata/*
+!LeetCode.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+LeetCode.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
+!LeetCode.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved

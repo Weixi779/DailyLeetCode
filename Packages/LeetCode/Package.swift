@@ -1,14 +1,7 @@
 // swift-tools-version: 6.2
 
 import CompilerPluginSupport
-import Foundation
 import PackageDescription
-
-// Keep statements next to solutions without bundling them as test resources.
-let problems = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Problems")
-let documents = try FileManager.default.subpathsOfDirectory(atPath: problems.path)
-    .filter { $0.hasSuffix(".md") }
-    .sorted()
 
 let writeProblems = PluginPermission.writeToPackageDirectory(reason: "在 Problems 中创建练习文件")
 let readLeetCode = PluginPermission.allowNetworkConnections(
@@ -20,6 +13,10 @@ let package = Package(
     name: "LeetCode",
     platforms: [.macOS(.v14)],
     products: [
+        .plugin(name: "DailyProblem", targets: ["DailyProblem"]),
+        .plugin(name: "OpenProblem", targets: ["OpenProblem"]),
+        .plugin(name: "RetryProblem", targets: ["RetryProblem"]),
+
         .library(name: "LeetCode", targets: ["LeetCode"]),
         .executable(name: "LeetCodeCLI", targets: ["LeetCodeCLI"]),
         .executable(name: "leetcode", targets: ["LeetCodeCLI"])
@@ -74,12 +71,6 @@ let package = Package(
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax")
             ]
         ),
-        .testTarget(name: "LeetCodeTests", dependencies: ["LeetCode"]),
-        .testTarget(
-            name: "Problems",
-            dependencies: ["LeetCode"],
-            path: "Problems",
-            exclude: documents
-        )
+        .testTarget(name: "LeetCodeTests", dependencies: ["LeetCode"])
     ]
 )

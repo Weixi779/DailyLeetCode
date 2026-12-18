@@ -18,7 +18,7 @@ package enum Command {
     leetcode daily
     leetcode list
 
-    从 Package 根目录运行，或在命令前加 --root <目录>。
+    从工程根目录运行，或在命令前加 --root <目录>。
     JSON 文件是由展示题号或链接组成的字符串数组。
     """
 
@@ -29,8 +29,8 @@ package enum Command {
             if args.first == "--root", args.count >= 2 {
                 root = URL(fileURLWithPath: args[1])
                 args.removeFirst(2)
-            } else if !FileManager.default.fileExists(atPath: root.appendingPathComponent("Package.swift").path) {
-                throw GeneratorError("请在 Package 根目录运行或指定 --root")
+            } else if !FileManager.default.fileExists(atPath: root.appendingPathComponent("LeetCode.xcodeproj").path) {
+                throw GeneratorError("请在工程根目录运行或指定 --root")
             }
             guard let command = args.first, !["help", "--help", "-h"].contains(command) else {
                 print(usage)

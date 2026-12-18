@@ -2,7 +2,7 @@
 
 [中文](README-CN.md) · [Architecture (中文)](docs/architecture.md)
 
-Open [Package.swift](Package.swift) in Xcode. Select the `LeetCode-Package` scheme and My Mac. Tested with Xcode 27.2, Swift 6.4.2 and SwiftSyntax 604.0.0. The deployment target is macOS 14.
+Open [LeetCode.xcodeproj](LeetCode.xcodeproj) in Xcode. Select the `Practice` scheme and My Mac. Tested with Xcode 27.2, Swift 6.4.2 and SwiftSyntax 604.0.0. The deployment target is macOS 14.
 
 ## Practice
 
@@ -26,23 +26,32 @@ Right-click **LeetCode** in Xcode’s Project navigator. Keep the default select
 - **OpenProblem** — Expand Arguments, click `+`, enter a number such as `104` or a link in the new row, then click Run.
 - **RetryProblem** — Enter a local problem number the same way to create a blank round offline, such as `LT0104+Round2.swift`.
 
-Allow package writes when prompted. The first two commands also request network access on ports 443 and 7897. Open the generated files under `Problems/` manually.
+Allow project writes when prompted. The first two commands also request network access on ports 443 and 7897. Open the generated files under `Problems/` manually.
 
 ### Command line
 
 Run from the repository root. Fetch reuses existing problems. Retry creates a blank round offline. Refresh updates only the statement and template.
 
+Use `./scripts/leetcode` for shell scripts. If invoking a SwiftPM plugin directly from the repository root, add `--allow-writing-to-directory "$PWD/Problems"` before the plugin verb because the practice files live outside the package.
+
 ```sh
-swift run leetcode daily
-swift run leetcode fetch 104 88 206
-swift run leetcode fetch --file problems.json
-swift run leetcode retry 104
-swift run leetcode refresh 104
-swift run leetcode list
+./scripts/leetcode daily
+./scripts/leetcode fetch 104 88 206
+./scripts/leetcode fetch --file problems.json
+./scripts/leetcode retry 104
+./scripts/leetcode refresh 104
+./scripts/leetcode list
 ```
 
 Use a JSON string array such as `["104", "88", "https://leetcode.cn/problems/two-sum/"]`. Each problem is prepared once. Check the output for skipped directories and missing examples. `REUSED` only confirms an existing file. Design problems and unsupported examples need manual tests.
 
-Run `swift test --filter LT0104` for problem 104 or `swift test` for the full suite. All three practice problems start out skipped.
+## Tests
+
+From the repository root, run just 104 or omit `-only-testing` for all practice problems. The second command tests the infrastructure separately.
+
+```sh
+xcodebuild test -project LeetCode.xcodeproj -scheme Practice -destination 'platform=macOS' -only-testing:Practice/LT0104
+swift test --package-path Packages/LeetCode
+```
 
 [AI guidelines](AGENTS.md) · [Previous workspace](.archive/README.md)

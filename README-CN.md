@@ -2,7 +2,7 @@
 
 [English](README.md) · [架构设计](docs/architecture.md)
 
-用 Xcode 打开根目录的 [Package.swift](Package.swift)，选择 `LeetCode-Package` 和 My Mac。当前验证环境为 Xcode 27.2、Swift 6.4.2 和 SwiftSyntax 604.0.0，最低部署版本为 macOS 14。
+用 Xcode 打开根目录的 [LeetCode.xcodeproj](LeetCode.xcodeproj)，选择 `Practice` 和 My Mac。当前验证环境为 Xcode 27.2、Swift 6.4.2 和 SwiftSyntax 604.0.0，最低部署版本为 macOS 14。
 
 ## 开始写题
 
@@ -33,16 +33,23 @@
 在仓库根目录运行。普通拉题复用已有文件，重刷离线新增一个空白 Round，刷新只更新题面和模板。
 
 ```sh
-swift run leetcode daily
-swift run leetcode fetch 104 88 206
-swift run leetcode fetch --file problems.json
-swift run leetcode retry 104
-swift run leetcode refresh 104
-swift run leetcode list
+./scripts/leetcode daily
+./scripts/leetcode fetch 104 88 206
+./scripts/leetcode fetch --file problems.json
+./scripts/leetcode retry 104
+./scripts/leetcode refresh 104
+./scripts/leetcode list
 ```
 
 题单文件是 JSON 字符串数组，如 `["104", "88", "https://leetcode.cn/problems/two-sum/"]`。同题只准备一次。留意命令输出，`list` 会跳过损坏目录并警告，`REUSED` 只表示文件已存在。设计题或无法可靠比对的示例需自己补测试。
 
-用 `swift test --filter LT0104` 只跑 104，`swift test` 跑全仓。三道初始练习都处于未作答状态。
+## 测试
+
+从仓库根目录执行。第一条只跑 104，去掉 `-only-testing` 可跑全部练习。第二条单独验证基础设施。
+
+```sh
+xcodebuild test -project LeetCode.xcodeproj -scheme Practice -destination 'platform=macOS' -only-testing:Practice/LT0104
+swift test --package-path Packages/LeetCode
+```
 
 [AI 协作](AGENTS.md) · [旧工程](.archive/README-CN.md)

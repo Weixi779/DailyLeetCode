@@ -32,7 +32,7 @@ extension LT0104 {
 
 ## 宏生成测试入口
 
-[库入口](../../Sources/LeetCode/LeetCode.swift)只暴露一个解法宏。
+[库入口](../../Packages/LeetCode/Sources/LeetCode/LeetCode.swift)只暴露一个解法宏。
 
 ```swift
 @attached(peer, names: suffixed(Examples))
@@ -123,5 +123,5 @@ LT0104.verify {
 
 - **104。** 实际点击第二轮、父 Suite、占位的第二轮、恢复实现的第二轮。四份 xcresult 分别记录 1 项通过、3 项通过、1 项跳过、1 项通过。让首刷返回 0 时，单跑第二轮仍通过，父 Suite 报首刷两组示例失败，定位到共享验证文件。再增加一个不同名的方法，四份解法可同时运行。同轮同名重载会因生成的测试类型重名而编译失败。嵌套轮次使用 `struct`。直接在嵌套 `class` 中声明解法会收到宏诊断，避免误跑外层同名方法。
 - **88 和 1。** 正确实现通过全部六组公开示例。把 88 改为空操作时两组失败，把 1 改为返回空数组时三组失败。
-- **库回归。** [实例与参数测试](../../Tests/LeetCodeTests/SolutionTests.swift)覆盖普通调用、可变成员、跨轮同名、同轮多解、参数标签和 `inout`。[节点测试](../../Tests/LeetCodeTests/NodesTests.swift)覆盖稀疏树与链表转换。节点助手只用于普通无环输入。
+- **库回归。** [实例与参数测试](../../Packages/LeetCode/Tests/LeetCodeTests/SolutionTests.swift)覆盖普通调用、可变成员、跨轮同名、同轮多解、参数标签和 `inout`。[节点测试](../../Packages/LeetCode/Tests/LeetCodeTests/NodesTests.swift)覆盖稀疏树与链表转换。节点助手只用于普通无环输入。
 - **编辑器。** 导航器中可同时看到 `Problem.md` 和解法。测试入口在 `@Suite` 左侧，单个方法可从 Test Navigator 运行。插件生成新文件后的索引体验留到插件接入时验证。
