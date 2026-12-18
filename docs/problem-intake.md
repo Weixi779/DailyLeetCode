@@ -1,6 +1,6 @@
 # 从力扣链接到本地题目
 
-[返回架构](architecture.md) · Phase 3 已实现取题、生成器和 CLI。Xcode 插件留到 Phase 4。
+[返回架构](architecture.md) · 取题、生成器、CLI 和 Xcode 命令插件均已接入。
 
 指定题目时先按题号或链接中的 slug 查本地记录。已有题返回路径，重做只读本地模板。首次获取、明确刷新和每日一题查询才访问平台。这个流程独立于题解的编译结果。
 
@@ -104,7 +104,7 @@ public enum Difficulty: String, Sendable {
 
 ## CLI
 
-`LeetCodeGenerator` 是唯一写题库的工具。从仓库根目录执行下列命令。SwiftPM 产品名为 `leetcode`，可执行 Target 为 `LeetCodeGenerator`。使用独立二进制时可用 `leetcode --root <目标目录> fetch 104` 指定题库所在的工程目录。
+`LeetCodeGenerator` 是唯一写题库的工具。从仓库根目录执行下列命令。SwiftPM 产品名为 `leetcode`，可执行 Target 为 `LeetCodeCLI`。使用独立二进制时可用 `leetcode --root <目标目录> fetch 104` 指定题库所在的工程目录。
 
 ```shell
 swift run leetcode fetch 104 88 206
@@ -136,8 +136,6 @@ swift run leetcode list
 
 ## Xcode
 
-下列命令插件为 Phase 4 设计，当前可通过 CLI 完成相同的题库写入。
-
 使用随包提供的 SwiftPM Command Plugin。右键 Package 根节点选择命令，保留默认输入并点 Run。手动从导航器打开文件即可。Xcode 的 Run 和权限弹窗是实际操作的一部分。
 
 | 入口 | 用户输入 | 生成器动作 |
@@ -148,15 +146,17 @@ swift run leetcode list
 
 插件用 `ArgumentExtractor` 消化 Xcode 附加的 `--target`，不猜当前编辑的文件。104 实验中，插件及其子进程均未读到受控剪贴板文本。显式参数可以传入完整链接。Behavior 无需作为默认安装步骤。
 
-取题需要包目录写入和网络权限。104 实验中本机 HTTPS 经代理转发，仅声明 443 会失败。临时实验增加本机代理端口后请求成功，正式实现需考虑不同网络环境。离线重刷只需包目录写入权限。自动分屏、光标定位和在线提交均不影响生成成功。
+取题需要包目录写入和网络权限。104 实验中本机 HTTPS 经代理转发，仅声明 443 会失败。当前声明 443 和 7897，允许连接任意主机的这两个端口。使用其他端口的代理时，可直接运行 CLI 或调整清单中的 `readLeetCode`。离线重刷只需包目录写入权限。自动分屏、光标定位和在线提交均不影响生成成功。
 
 ### 2026-12-18 Xcode 实验
 
-在 Xcode 27.2 的独立临时包中，右键包根节点 → `DailyProblem` → Run，Arguments 保持折叠。实验逐次批准写入和联网，未勾选 “Don’t ask again”。无需复制链接、打开终端或切换 Scheme。生成后手动展开题目目录。
+在 Xcode 27.2 打开正式 Package 的隔离副本，预先移走 104。右键根节点，保留默认选中项，逐次批准写入和联网。生成后从项目导航器手动打开文件。
 
-- 匿名查询中国站 `todayRecord`，按上海日期选中 [3500 · 将数组分割为子数组的最小代价](https://leetcode.cn/problems/minimum-cost-to-divide-array-into-subarrays/description/)。Xcode 自动发现 `Problem.md`、`LT3500.swift` 和 `LT3500+Examples.swift`。
-- 编辑并保存草稿后再次执行，日志显示 `REUSED 2026-12-18 LT3500 unchanged`。三个文件校验值不变，未新增实现。
-- 生成时未切换运行设备。测试时选择 My Mac，点击 Suite 菱形，原生 Swift Testing 的一项测试执行两条断言。这次早期实验用 `Issue.record` 并返回 0 占位（现已选用 `unimplemented()`），测试报告记录了未完成和预期 110、985 的两处差异。
-- 实验限定为当天的双数组加整数签名和整数输出，使用原生 `@Test`。尚未验证其他题型、跨日重复、离线失败恢复或正式宏集成。
+- `DailyProblem` 保持 Arguments 折叠，点 Run 拉到 [3500 · 将数组分割为子数组的最小代价](https://leetcode.cn/problems/minimum-cost-to-divide-array-into-subarrays/description/)。生成题面、草稿和两条公开示例断言。
+- `OpenProblem` 展开 Arguments，点 `+`，选中新行后再点复选框右侧输入 `104`，点 Run。新生成的 Swift 草稿和示例文件与手写版逐字一致。
+- `RetryProblem` 同样传 `104`，只请求写入权限。新增 `LT0104+Round2.swift`，复用题面和示例。
+- 在 My Mac 上点击 Suite 菱形，三份测试报告分别记录 Round2 一项、3500 一项、104 父 Suite 两项。空白实现全部跳过，尚未执行示例断言。
 
-**可执行文件名**。首次实验将 Product 命名为 `leetcode`、Target 命名为 `LeetCodeGenerator`，插件按 Target 名查找工具，Xcode 报找不到可执行文件。两者同名为 `LeetCodeGenerator` 后成功。正式落地时若保留短命令 `leetcode`，需在 Xcode 和独立 CLI 同时验证名称与路径。验收以插件运行日志和产物为准，仅看到 Build Succeeded 不够。
+**工具名**
+
+SwiftPM 插件按 Target 名查找工具。为保留短命令 `swift run leetcode`，同一可执行 Target 提供 `LeetCodeCLI` 和 `leetcode` 两个产品。前者与 Target 同名，供插件查找。两个产品都从 [main.swift](../Sources/LeetCodeCLI/main.swift) 调用同一份生成逻辑。生成器测试直接依赖 `LeetCodeGenerator` 模块，避免导入有两个产品的可执行 Target 时出现依赖扫描警告。

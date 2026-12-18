@@ -1,8 +1,7 @@
 import Foundation
 import LeetCodeAPI
 
-@main
-struct Command {
+package enum Command {
     static let usage = """
     leetcode fetch 104 88 1
     leetcode fetch https://leetcode.cn/problems/reverse-linked-list/
@@ -16,7 +15,7 @@ struct Command {
     JSON 文件是由展示题号或链接组成的字符串数组。
     """
 
-    static func main() async {
+    package static func run() async {
         do {
             var args = Array(CommandLine.arguments.dropFirst())
             var root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)

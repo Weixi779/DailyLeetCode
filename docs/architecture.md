@@ -1,6 +1,6 @@
 # Swift 刷题工程架构
 
-2026-12-18 · 根 Swift Package 已接入宏、104、88、1 三道练习题、[LeetCodeAPI](problem-intake.md#leetcodeapi) 和 [生成器 CLI](problem-intake.md#cli)，旧工程已[归档](../Archive/README-CN.md)。下文描述目标工作流，当前可用能力见 [README](../README-CN.md)。
+2026-12-18 · 根 Swift Package 已接入宏、104、88、1 三道练习题、[LeetCodeAPI](problem-intake.md#leetcodeapi)、[生成器 CLI](problem-intake.md#cli) 和[三个 Xcode 命令](problem-intake.md#xcode)，旧工程已[归档](../Archive/README-CN.md)。下文描述目标工作流，当前可用能力见 [README](../README-CN.md)。
 
 **一道题一个父 Suite，每次重刷一个嵌套 Suite，每种解法一个函数。** 首刷直接写在题目类型里。重刷保留官方 Swift 函数签名，所有轮次共享同一份样例。
 
@@ -140,11 +140,12 @@ Leetcode-Weixi/
 │   ├── LeetCode/
 │   ├── LeetCodeMacros/
 │   ├── LeetCodeAPI/
+│   ├── LeetCodeCLI/
 │   └── LeetCodeGenerator/
 └── Tests/                    宏、取题与生成器自身的测试
 ```
 
-同一个清单声明库 `LeetCode`、由 `LeetCodeGenerator` 构建的可执行产品 `leetcode` 以及 Xcode 命令插件。插件只传递参数，文件生成逻辑只维护一份。题库本身是测试 Target，直接指定路径即可。
+同一个清单声明库 `LeetCode`、同一 Target 构建的两个可执行产品 `leetcode` 和 `LeetCodeCLI` 以及 Xcode 命令插件。插件只传递参数，文件生成逻辑只维护一份。题库本身是测试 Target，直接指定路径即可。
 
 ```swift
 .testTarget(
@@ -161,7 +162,8 @@ flowchart LR
     P[Problems] --> L[LeetCode]
     L --> M[LeetCodeMacros]
     M --> S[SwiftSyntax]
-    X[DailyProblem / OpenProblem / RetryProblem] --> G
+    X[DailyProblem / OpenProblem / RetryProblem] --> C[LeetCodeCLI]
+    C --> G
     G[LeetCodeGenerator] --> A[LeetCodeAPI]
     G --> S
     G -. "生成题面、解法草稿和测试" .-> P
@@ -174,9 +176,10 @@ flowchart LR
 | LeetCode | [共享节点、测试辅助方法和宏声明](leetcode-kit.md) |
 | LeetCodeMacros | 编译期生成调用本题 `verify` 的测试入口 |
 | LeetCodeAPI | [提供面向 Swift 的题目数据](problem-intake.md#leetcodeapi)，隔离平台字段和 HTML 解析 |
+| LeetCodeCLI | 进程入口，调用生成器的命令处理函数 |
 | LeetCodeGenerator | [解析官方 Swift 模板，创建、重刷和刷新题目](problem-intake.md#leetcodegenerator)，处理文件冲突 |
 
-**最小工程实验。** 在 Xcode 27.2 环境中，`xcodebuild` 直接从临时 Package 根目录运行，使用自动生成的 `LeetCode-Package` Scheme 筛选 `Problems/LT0104`，Swift Testing 实际执行 1 项测试。同次实验的 `LeetCode` 库 Scheme 没有测试动作。在题解中放入编译错误后，单独构建生成器产品成功。Phase 3 加入可执行产品后，已在 `LeetCode-Package` Scheme 下验证四个测试 Target。插件新增文件后的索引与焦点留待插件接入时验证。
+**最小工程实验。** 在 Xcode 27.2 环境中，`xcodebuild` 直接从临时 Package 根目录运行，使用自动生成的 `LeetCode-Package` Scheme 筛选 `Problems/LT0104`，Swift Testing 实际执行 1 项测试。同次实验的 `LeetCode` 库 Scheme 没有测试动作。在题解中放入编译错误后，单独构建生成器产品成功。Phase 3 加入可执行产品后，已在 `LeetCode-Package` Scheme 下验证四个测试 Target。Phase 4 验证了三个插件。生成后导航器自动发现文件，手动打开后即可点 Suite 菱形。
 
 取舍很具体。单个测试 Target 可以省去注册表、当前题目状态、动态修改工程文件和按题切换 Scheme。代价是别的题有编译错误时，这一题也跑不起来。新建草稿要能编译且明确显示未完成，不能把空实现算作通过。禁用测试也无法绕过编译错误。
 

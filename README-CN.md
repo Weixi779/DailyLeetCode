@@ -20,6 +20,16 @@
 
 ## 拉题与重刷
 
+在 Xcode 项目导航器右键根节点 **LeetCode**，保留默认选中项。
+
+- **DailyProblem** 直接点 Run，取中国站每日一题。同一天重复执行会复用当天的文件。
+- **OpenProblem** 展开 Arguments，点 `+`，在新行填题号或链接，如 `104`，点 Run。
+- **RetryProblem** 同样填本地题号，离线生成空白的下一轮，如 `LT0104+Round2.swift`。
+
+按提示允许写入，前两个命令还需要联网。从 `Problems/` 手动打开新文件即可。[权限和代理说明](docs/problem-intake.md#xcode)
+
+### 命令行
+
 在仓库根目录运行。普通拉题复用已有文件，重刷离线新增一个空白 Round，刷新只更新题面和模板。
 
 ```sh
@@ -32,6 +42,6 @@ swift run leetcode list
 
 ## 维护
 
-`swift test --filter LT0104` 只跑 104，`swift test --filter LeetCodeTests` 验证库与宏，`swift test` 做完整回归。三题初始均为未作答。[LeetCodeAPI](docs/problem-intake.md#leetcodeapi) 已支持按展示题号、slug 和链接匿名取题，以及查询中国站每日一题。用 `swift test --filter LeetCodeAPITests` 离线验证。用 `swift test --filter LeetCodeGeneratorTests` 验证[生成器](docs/problem-intake.md#cli)。设计题和无法转换的示例需自行补测试。Xcode 命令插件尚未接入。
+`swift test --filter LT0104` 只跑 104，`swift test --filter LeetCodeTests` 验证库与宏，`swift test` 做完整回归。三题初始均为未作答。[LeetCodeAPI](docs/problem-intake.md#leetcodeapi) 已支持按展示题号、slug 和链接匿名取题，以及查询中国站每日一题。用 `swift test --filter LeetCodeAPITests` 离线验证。用 `swift test --filter LeetCodeGeneratorTests` 验证[生成器](docs/problem-intake.md#cli)。设计题和无法转换的示例需自行补测试。
 
 [旧工作区](Archive/README-CN.md) 和历史题解保存在 `Archive/`，不参与根 Package 构建和轮次计算。查看旧题可在 `Archive/` 下运行 `scripts/dl.sh list --all`。

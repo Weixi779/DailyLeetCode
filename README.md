@@ -20,6 +20,16 @@ Use a different method name for a second `@Solution` in the same round. The pare
 
 ## Fetch and practice again
 
+Right-click **LeetCode** in Xcode’s Project navigator. Keep the default selection.
+
+- **DailyProblem** — Click Run for today’s problem on leetcode.cn. Running it again that day reuses the same files.
+- **OpenProblem** — Expand Arguments, click `+`, enter a number such as `104` or a link in the new row, then click Run.
+- **RetryProblem** — Enter a local problem number the same way to create a blank round offline, such as `LT0104+Round2.swift`.
+
+Allow package writes when prompted. The first two commands also request network access on ports 443 and 7897. Open the generated files under `Problems/` manually.
+
+### Command line
+
 Run from the repository root. Fetch reuses existing problems. Retry creates a blank round offline. Refresh updates only the statement and template.
 
 ```sh
@@ -32,6 +42,6 @@ swift run leetcode list
 
 ## Maintenance
 
-Run `swift test --filter LT0104` for problem 104, `swift test --filter LeetCodeTests` for library and macro tests, or `swift test` for all tests. All three practice problems start out skipped. The [LeetCodeAPI target](Sources/LeetCodeAPI/LeetCodeClient.swift) fetches public problems from leetcode.cn by number, slug or URL and reads the daily problem by Shanghai date. Run `swift test --filter LeetCodeAPITests` for offline checks. Use `swift test --filter LeetCodeGeneratorTests` to check generation. Design problems and unsupported examples need manual tests. Xcode command plugins are planned.
+Run `swift test --filter LT0104` for problem 104, `swift test --filter LeetCodeTests` for library and macro tests, or `swift test` for all tests. All three practice problems start out skipped. The [LeetCodeAPI target](Sources/LeetCodeAPI/LeetCodeClient.swift) fetches public problems from leetcode.cn by number, slug or URL and reads the daily problem by Shanghai date. Run `swift test --filter LeetCodeAPITests` for offline checks. Use `swift test --filter LeetCodeGeneratorTests` to check generation. Design problems and unsupported examples need manual tests.
 
 The [previous workspace](Archive/README.md) and past solutions live in `Archive/`. They are excluded from the root package and practice history. Run `scripts/dl.sh list --all` from `Archive/` to list the old problems.
