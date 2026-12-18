@@ -1,6 +1,6 @@
 # 在 Xcode 里重做一道题
 
-历史评审稿 · 2026-12-17 · 本文记录早期讨论。后续已收敛为一道题一个 Suite、重刷新增函数，当前方案见 [Swift 刷题工程架构](architecture.md)。
+历史设计与实验记录。当前实现见[架构](../architecture.md)。
 
 **今天又遇到第 452 题。打开后能看题、看函数签名、直接写，点一下就知道公开样例过没过。上次的答案还在，等我主动回看时才出现。**
 
@@ -52,11 +52,11 @@ extension LT0104 {
 
 建议先试最少的一条规则。**每次重刷打开一份只含新实现和测试入口的草稿，题面可直接对照，旧解保留在原处。** 先用独立文件验证体验，不要求每题都拆目录。若同文件能做到定位、滚动和测试失败跳转时都不意外露出旧解，也符合目标。空行和分隔符只解决了初次打开时的部分问题。
 
-用 [452](../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Problems/LT0452_MinimumNumberOfArrowsToBurstBalloons.swift) 连做两次。第二次断网，保留第一次的代码和自己补的反例。再模拟每日一题命中同一题，确认可以继续未完成的草稿，也可以主动重做，两个动作都不覆盖旧解。
+用 [452](../../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Problems/LT0452_MinimumNumberOfArrowsToBurstBalloons.swift) 连做两次。第二次断网，保留第一次的代码和自己补的反例。再模拟每日一题命中同一题，确认可以继续未完成的草稿，也可以主动重做，两个动作都不覆盖旧解。
 
 ## 拉题和提交的证据边界
 
-[现有客户端](../Archive/LeetCodeAPI/Sources/LeetCodeAPI/LeetCodeAPI.swift) 已请求题面和 `exampleTestcases`。前一轮匿名查询力扣中国站公开题目，还确认了以下可用数据。
+[现有客户端](../../Archive/LeetCodeAPI/Sources/LeetCodeAPI/LeetCodeAPI.swift) 已请求题面和 `exampleTestcases`。前一轮匿名查询力扣中国站公开题目，还确认了以下可用数据。
 
 | 数据 | 如何使用 |
 | --- | --- |

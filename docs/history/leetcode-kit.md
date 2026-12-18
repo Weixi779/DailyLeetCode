@@ -1,6 +1,6 @@
 # LeetCode · 从一行 @Solution 开始
 
-[返回架构](architecture.md) · 根 Package 的库产品 `LeetCode` 和宏 Target `LeetCodeMacros`。
+历史设计与实验记录。当前实现见[架构](../architecture.md)。
 
 ## 写题的人需要知道什么
 
@@ -11,7 +11,7 @@ func maxDepth(_ root: TreeNode?) -> Int
 
 在题目类型或它的扩展中给一个普通方法加上 `@Solution`，这就是一份可验证的解法。递归、辅助函数、成员状态都由作者控制。普通方法调用只执行原函数体。同一轮内用不同函数名区分解法。跨轮次可以保留相同的官方函数名。
 
-题目类型负责提供与该题匹配的 `static func verify`。以 104 为例，[共享验证文件](../Problems/LT0104/LT0104+Examples.swift)使用两组公开示例。下方用构造器展示等价输入。
+题目类型负责提供与该题匹配的 `static func verify`。以 104 为例，[共享验证文件](../../Problems/LT0104/LT0104+Examples.swift)使用两组公开示例。下方用构造器展示等价输入。
 
 ```swift
 import LeetCode
@@ -32,7 +32,7 @@ extension LT0104 {
 
 ## 宏生成测试入口
 
-[库入口](../Sources/LeetCode/LeetCode.swift)只暴露一个解法宏。
+[库入口](../../Sources/LeetCode/LeetCode.swift)只暴露一个解法宏。
 
 ```swift
 @attached(peer, names: suffixed(Examples))
@@ -107,7 +107,7 @@ LT0104.verify {
 
 解法应能沿用平台给出的接口。不要为了本地方便给节点加上平台没有的协议遵循、字面量初始化或算法方法。测试侧负责把公开示例转换成输入，再把可直接观察的输出转成便于断言的值。遇到需要特殊引用关系的示例，按[生成边界](problem-intake.md#公开示例的生成边界)处理。
 
-参考归档中的 TreeNode 和 [ListNode](../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Definition/ListNode.swift)。沿用 LeetCode Swift 模板的类名、可变属性、可选引用和初始化方法。保留 `TreeNode.val/left/right` 与 `ListNode.val/next`。层序数组与树、值数组与链表之间的转换留在测试侧，解法直接接收平台签名里的节点类型。算法训练本身需要手写的遍历、反转、搜索等逻辑留给解法。若将来采用参数化测试，可传入不可变的值数组，在验证时新建可变节点。
+参考归档中的 TreeNode 和 [ListNode](../../Archive/DailyLeetCode/Sources/DailyLeetCodeCore/Definition/ListNode.swift)。沿用 LeetCode Swift 模板的类名、可变属性、可选引用和初始化方法。保留 `TreeNode.val/left/right` 与 `ListNode.val/next`。层序数组与树、值数组与链表之间的转换留在测试侧，解法直接接收平台签名里的节点类型。算法训练本身需要手写的遍历、反转、搜索等逻辑留给解法。若将来采用参数化测试，可传入不可变的值数组，在验证时新建可变节点。
 
 ## 原型边界和下一步
 
@@ -123,5 +123,5 @@ LT0104.verify {
 
 - **104。** 实际点击第二轮、父 Suite、占位的第二轮、恢复实现的第二轮。四份 xcresult 分别记录 1 项通过、3 项通过、1 项跳过、1 项通过。让首刷返回 0 时，单跑第二轮仍通过，父 Suite 报首刷两组示例失败，定位到共享验证文件。再增加一个不同名的方法，四份解法可同时运行。同轮同名重载会因生成的测试类型重名而编译失败。嵌套轮次使用 `struct`。直接在嵌套 `class` 中声明解法会收到宏诊断，避免误跑外层同名方法。
 - **88 和 1。** 正确实现通过全部六组公开示例。把 88 改为空操作时两组失败，把 1 改为返回空数组时三组失败。
-- **库回归。** [实例与参数测试](../Tests/LeetCodeTests/SolutionTests.swift)覆盖普通调用、可变成员、跨轮同名、同轮多解、参数标签和 `inout`。[节点测试](../Tests/LeetCodeTests/NodesTests.swift)覆盖稀疏树与链表转换。节点助手只用于普通无环输入。
+- **库回归。** [实例与参数测试](../../Tests/LeetCodeTests/SolutionTests.swift)覆盖普通调用、可变成员、跨轮同名、同轮多解、参数标签和 `inout`。[节点测试](../../Tests/LeetCodeTests/NodesTests.swift)覆盖稀疏树与链表转换。节点助手只用于普通无环输入。
 - **编辑器。** 导航器中可同时看到 `Problem.md` 和解法。测试入口在 `@Suite` 左侧，单个方法可从 Test Navigator 运行。插件生成新文件后的索引体验留到插件接入时验证。

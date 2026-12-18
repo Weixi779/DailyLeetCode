@@ -1,6 +1,6 @@
 # Gemini 独立设计原文
 
-历史讨论，保留原始提案供对照。当前方案见 [Swift 刷题工程架构](architecture.md)。
+历史讨论，保留原始提案供对照。当前方案见 [Swift 刷题工程架构](../architecture.md)。
 
 会话 `842da436-6dad-4e1f-9fbd-23c686dd38f5` · Gemini 4 Neon (High) · 2026-12-17
 

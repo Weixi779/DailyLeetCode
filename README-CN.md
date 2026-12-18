@@ -26,7 +26,7 @@
 - **OpenProblem** 展开 Arguments，点 `+`，在新行填题号或链接，如 `104`，点 Run。
 - **RetryProblem** 同样填本地题号，离线生成空白的下一轮，如 `LT0104+Round2.swift`。
 
-按提示允许写入，前两个命令还需要联网。从 `Problems/` 手动打开新文件即可。[权限和代理说明](docs/problem-intake.md#xcode)
+按提示允许写入，前两个命令还需要联网。从 `Problems/` 手动打开新文件即可。[权限和代理说明](docs/architecture.md#xcode)
 
 ### 命令行
 
@@ -35,13 +35,14 @@
 ```sh
 swift run leetcode daily
 swift run leetcode fetch 104 88 206
+swift run leetcode fetch --file problems.json
 swift run leetcode retry 104
 swift run leetcode refresh 104
 swift run leetcode list
 ```
 
-## 维护
+题单文件是 JSON 字符串数组，如 `["104", "88", "https://leetcode.cn/problems/two-sum/"]`。同题只准备一次。留意命令输出，`list` 会跳过损坏目录并警告，`REUSED` 只表示文件已存在。设计题或无法可靠比对的示例需自己补测试。
 
-`swift test --filter LT0104` 只跑 104，`swift test --filter LeetCodeTests` 验证库与宏，`swift test` 做完整回归。三题初始均为未作答。[LeetCodeAPI](docs/problem-intake.md#leetcodeapi) 已支持按展示题号、slug 和链接匿名取题，以及查询中国站每日一题。用 `swift test --filter LeetCodeAPITests` 离线验证。用 `swift test --filter LeetCodeGeneratorTests` 验证[生成器](docs/problem-intake.md#cli)。设计题和无法转换的示例需自行补测试。
+用 `swift test --filter LT0104` 只跑 104，`swift test` 跑全仓。三道初始练习都处于未作答状态。
 
-[旧工作区](Archive/README-CN.md) 和历史题解保存在 `Archive/`，不参与根 Package 构建和轮次计算。查看旧题可在 `Archive/` 下运行 `scripts/dl.sh list --all`。
+[AI 协作](AGENTS.md) · [旧工程](Archive/README-CN.md)

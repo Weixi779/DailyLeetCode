@@ -35,13 +35,14 @@ Run from the repository root. Fetch reuses existing problems. Retry creates a bl
 ```sh
 swift run leetcode daily
 swift run leetcode fetch 104 88 206
+swift run leetcode fetch --file problems.json
 swift run leetcode retry 104
 swift run leetcode refresh 104
 swift run leetcode list
 ```
 
-## Maintenance
+Use a JSON string array such as `["104", "88", "https://leetcode.cn/problems/two-sum/"]`. Each problem is prepared once. Check the output for skipped directories and missing examples. `REUSED` only confirms an existing file. Design problems and unsupported examples need manual tests.
 
-Run `swift test --filter LT0104` for problem 104, `swift test --filter LeetCodeTests` for library and macro tests, or `swift test` for all tests. All three practice problems start out skipped. The [LeetCodeAPI target](Sources/LeetCodeAPI/LeetCodeClient.swift) fetches public problems from leetcode.cn by number, slug or URL and reads the daily problem by Shanghai date. Run `swift test --filter LeetCodeAPITests` for offline checks. Use `swift test --filter LeetCodeGeneratorTests` to check generation. Design problems and unsupported examples need manual tests.
+Run `swift test --filter LT0104` for problem 104 or `swift test` for the full suite. All three practice problems start out skipped.
 
-The [previous workspace](Archive/README.md) and past solutions live in `Archive/`. They are excluded from the root package and practice history. Run `scripts/dl.sh list --all` from `Archive/` to list the old problems.
+[AI guidelines](AGENTS.md) · [Previous workspace](Archive/README.md)

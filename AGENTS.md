@@ -18,8 +18,8 @@
 
 沿用工程已有的未作答机制。缺少宏或占位支持时，保留官方草稿为 Markdown 代码块并说明限制，不自行定义 unimplemented()、填假返回值或生成空测试。
 
-- 先看根 [Package.swift](Package.swift) 确认实际可用的入口。从根目录运行 `swift run leetcode list`、`swift run leetcode fetch 104 88`、`swift run leetcode daily` 或 `swift run leetcode retry 104`。批量可用 `fetch --file`，传入 JSON 字符串数组。只报告实际生成的文件与未验证项。Xcode 提供 DailyProblem、OpenProblem 和 RetryProblem，批量备题直接用 CLI。不要调用归档脚本写新题库。
-- 流程见 [架构](docs/architecture.md) 和 [拉题流程](docs/problem-intake.md)。普通拉题复用已有题。明确重刷时由生成器从本地模板追加空白 Round。入口不可用时说明限制，不手写轮次或复制旧解。
+- 先看根 [Package.swift](Package.swift) 确认实际可用的入口。从根目录运行 `swift run leetcode list`、`swift run leetcode fetch 104 88`、`swift run leetcode daily` 或 `swift run leetcode retry 104`。批量可用 `fetch --file`，传入 JSON 字符串数组。留意 `list` 跳过的损坏目录和 `REUSED` 的测试提示。只报告实际生成的文件与未验证项。Xcode 提供 DailyProblem、OpenProblem 和 RetryProblem，批量备题直接用 CLI。不要调用归档脚本写新题库。
+- 流程见[架构](docs/architecture.md)。普通拉题复用已有题。明确重刷时由生成器从本地模板追加空白 Round。入口不可用时说明限制，不手写轮次或复制旧解。
 - 明确刷新时只更新 `Problem.md`。验证文件、笔记和各轮解法归作者维护，除非用户要求修改，否则保留原样。
 
 ## 验证与计划
