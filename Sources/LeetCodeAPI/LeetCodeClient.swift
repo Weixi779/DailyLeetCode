@@ -41,12 +41,16 @@ public struct LeetCodeClient: Sendable {
     }
 
     public func fetchProblem(from url: URL) async throws -> Problem {
+        try await fetchProblem(slug: Self.slug(from: url))
+    }
+
+    public static func slug(from url: URL) throws -> String {
         let path = url.pathComponents
         guard ["https", "http"].contains(url.scheme?.lowercased()),
               ["leetcode.cn", "leetcode.com", "www.leetcode.cn", "www.leetcode.com"].contains(url.host?.lowercased()),
               path.count >= 3, path[1] == "problems"
         else { throw LeetCodeAPIError.invalidIdentifier }
-        return try await fetchProblem(slug: path[2])
+        return path[2]
     }
 
     public func fetchProblem(slug: String) async throws -> Problem {

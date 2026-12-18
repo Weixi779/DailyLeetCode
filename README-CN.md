@@ -2,7 +2,7 @@
 
 [English](README.md) · [架构设计](docs/architecture.md)
 
-用 Xcode 打开根目录的 [Package.swift](Package.swift)，选择 `LeetCode` 和 My Mac。当前验证环境为 Xcode 27.2、Swift 6.4.2 和 SwiftSyntax 604.0.0，最低部署版本为 macOS 14。
+用 Xcode 打开根目录的 [Package.swift](Package.swift)，选择 `LeetCode-Package` 和 My Mac。当前验证环境为 Xcode 27.2、Swift 6.4.2 和 SwiftSyntax 604.0.0，最低部署版本为 macOS 14。
 
 ## 开始写题
 
@@ -18,8 +18,20 @@
 
 > 如果没写完的代码导致其他题无法编译，选中整个未完成的函数（含 `@Solution`），按 `⌘ /` 临时注释，回来时再按一次即可恢复。
 
+## 拉题与重刷
+
+在仓库根目录运行。普通拉题复用已有文件，重刷离线新增一个空白 Round，刷新只更新题面和模板。
+
+```sh
+swift run leetcode daily
+swift run leetcode fetch 104 88 206
+swift run leetcode retry 104
+swift run leetcode refresh 104
+swift run leetcode list
+```
+
 ## 维护
 
-`swift test --filter LT0104` 只跑 104，`swift test --filter LeetCodeTests` 验证库与宏，`swift test` 做完整回归。三题初始均为未作答。[LeetCodeAPI](docs/problem-intake.md#leetcodeapi) 已支持按展示题号、slug 和链接匿名取题，以及查询中国站每日一题。用 `swift test --filter LeetCodeAPITests` 离线验证。当前只返回题目数据，文件生成、CLI 和 Xcode 插件尚未接入。
+`swift test --filter LT0104` 只跑 104，`swift test --filter LeetCodeTests` 验证库与宏，`swift test` 做完整回归。三题初始均为未作答。[LeetCodeAPI](docs/problem-intake.md#leetcodeapi) 已支持按展示题号、slug 和链接匿名取题，以及查询中国站每日一题。用 `swift test --filter LeetCodeAPITests` 离线验证。用 `swift test --filter LeetCodeGeneratorTests` 验证[生成器](docs/problem-intake.md#cli)。设计题和无法转换的示例需自行补测试。Xcode 命令插件尚未接入。
 
 [旧工作区](Archive/README-CN.md) 和历史题解保存在 `Archive/`，不参与根 Package 构建和轮次计算。查看旧题可在 `Archive/` 下运行 `scripts/dl.sh list --all`。

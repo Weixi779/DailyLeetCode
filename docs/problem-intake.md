@@ -1,6 +1,6 @@
 # 从力扣链接到本地题目
 
-[返回架构](architecture.md) · Phase 2 已实现取题。生成器、CLI 和 Xcode 插件是后续阶段的目标。
+[返回架构](architecture.md) · Phase 3 已实现取题、生成器和 CLI。Xcode 插件留到 Phase 4。
 
 指定题目时先按题号或链接中的 slug 查本地记录。已有题返回路径，重做只读本地模板。首次获取、明确刷新和每日一题查询才访问平台。这个流程独立于题解的编译结果。
 
@@ -104,16 +104,21 @@ public enum Difficulty: String, Sendable {
 
 ## CLI
 
-`LeetCodeGenerator` 是唯一写题库的工具。以下是目标命令，根 Package 尚未实现 CLI。AI、终端、SSH 和 Xcode 共用同一套行为。
+`LeetCodeGenerator` 是唯一写题库的工具。从仓库根目录执行下列命令。SwiftPM 产品名为 `leetcode`，可执行 Target 为 `LeetCodeGenerator`。使用独立二进制时可用 `leetcode --root <目标目录> fetch 104` 指定题库所在的工程目录。
 
 ```shell
-leetcode fetch 104 88 206
-leetcode fetch https://leetcode.cn/problems/3sum/
-leetcode fetch --file interview-2027.json
-leetcode daily
-leetcode retry 104
-leetcode list
+swift run leetcode fetch 104 88 206
+swift run leetcode fetch https://leetcode.cn/problems/3sum/
+swift run leetcode fetch --file interview-2027.json
+swift run leetcode daily
+swift run leetcode retry 104
+swift run leetcode refresh 104
+swift run leetcode list
 ```
+
+`--file` 接受 JSON 字符串数组，例如 `["104", "88", "https://leetcode.cn/problems/two-sum/"]`。首版目录名支持正整数展示题号，其他编号报告错误。读取现有题时通过 `Problem.md` 首行的题号和来源链接确认身份，重刷从末尾的 Swift 代码块提取模板。不要手动删除这些标记。若共享验证的参数类型与新模板不兼容，先由作者或 AI 调整验证，再执行重刷。
+
+[模板解析](../Sources/LeetCodeGenerator/Template.swift) 只读取声明。首版支持常见整数、布尔、浮点、字符串、字符及数组，以及普通 `TreeNode?` 和 `ListNode?`。缺失模板或类型不支持时只保存题面。能生成接口但没有可靠断言时，草稿保留 `unimplemented()`，不加 `@Solution` 和空 Suite。此时可手写测试。刷新仅更新题面，不补写已有题目的 Swift 文件。
 
 批量输入先核对题目身份，再按题去重。混合备题时，调用方用 `fetch` 创建新题或复用已有题，仅对明确要求重刷的已有题调用一次 `retry`。由生成器确定轮次和文件名。逐题报告新建、复用、新增轮次或失败，返回本地路径和可重试的错误。批量输入文件和人读的 Markdown 计划各自独立，生成器无需解析计划或推断学习进度。
 
@@ -123,9 +128,15 @@ leetcode list
 
 - 当天第一次命中新题，走首次生成。若是以前练过的题，复用本地题面与共享验证，按同一命名规则新增空白 Round 文件。
 - 以平台日期和题目身份关联当天草稿。同日再次运行返回已有路径，避免覆盖编辑内容或重复追加。希望当天再写一次时显式用 `retry`。
-- 仅在成功写入后记录对应关系。文件冲突或记录指向缺失文件时说明原因，不覆盖已有内容。
+- 仅在成功写入后将草稿文件名保存在 `Problems/.daily/yyyy-MM-dd`。文件冲突或记录指向缺失文件时说明原因，不覆盖已有内容。
+
+### Phase 3 验收
+
+2026-12-18，独立目录中实测 104、88、1 的六个 Swift 文件与手写版逐字节一致。Markdown 保留官方内容，排版有所不同。206 转换链表并比较返回的值序列。146 只生成类接口，141 和 160 的示例需要特殊引用关系，均未生成断言。每日题 3500 分别验证了首刷、已有题追加轮次和同日复用。104 旧解故意失败时，单跑 Round2 通过，整题暴露首刷错误。验证均未改动正式题库。
 
 ## Xcode
+
+下列命令插件为 Phase 4 设计，当前可通过 CLI 完成相同的题库写入。
 
 使用随包提供的 SwiftPM Command Plugin。右键 Package 根节点选择命令，保留默认输入并点 Run。手动从导航器打开文件即可。Xcode 的 Run 和权限弹窗是实际操作的一部分。
 

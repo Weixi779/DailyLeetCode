@@ -14,7 +14,8 @@ let package = Package(
     name: "LeetCode",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "LeetCode", targets: ["LeetCode"])
+        .library(name: "LeetCode", targets: ["LeetCode"]),
+        .executable(name: "leetcode", targets: ["LeetCodeGenerator"])
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", exact: "604.0.0")
@@ -22,6 +23,15 @@ let package = Package(
     targets: [
         .target(name: "LeetCode", dependencies: ["LeetCodeMacros"]),
         .target(name: "LeetCodeAPI"),
+        .executableTarget(
+            name: "LeetCodeGenerator",
+            dependencies: [
+                "LeetCodeAPI",
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax")
+            ]
+        ),
+        .testTarget(name: "LeetCodeGeneratorTests", dependencies: ["LeetCodeGenerator", "LeetCodeAPI"]),
         .testTarget(name: "LeetCodeAPITests", dependencies: ["LeetCodeAPI"]),
         .macro(
             name: "LeetCodeMacros",

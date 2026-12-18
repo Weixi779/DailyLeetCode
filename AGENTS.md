@@ -18,13 +18,13 @@
 
 沿用工程已有的未作答机制。缺少宏或占位支持时，保留官方草稿为 Markdown 代码块并说明限制，不自行定义 unimplemented()、填假返回值或生成空测试。
 
-- 先看根 [Package.swift](Package.swift) 确认实际可用的入口。根包已有 @Solution、节点转换、三道练习题和只读取题的 LeetCodeAPI。CLI、生成器和插件尚未实现。不要调用归档脚本写新题库。
-- 目标流程见 [架构](docs/architecture.md) 和 [拉题流程](docs/problem-intake.md)。普通拉题复用已有题。明确重刷时由生成器从本地模板追加空白 Round。入口不可用时说明限制，不手写轮次或复制旧解。
+- 先看根 [Package.swift](Package.swift) 确认实际可用的入口。从根目录运行 `swift run leetcode list`、`swift run leetcode fetch 104 88`、`swift run leetcode daily` 或 `swift run leetcode retry 104`。批量可用 `fetch --file`，传入 JSON 字符串数组。只报告实际生成的文件与未验证项。Xcode 命令插件尚未接入。不要调用归档脚本写新题库。
+- 流程见 [架构](docs/architecture.md) 和 [拉题流程](docs/problem-intake.md)。普通拉题复用已有题。明确重刷时由生成器从本地模板追加空白 Round。入口不可用时说明限制，不手写轮次或复制旧解。
 - 明确刷新时只更新 `Problem.md`。验证文件、笔记和各轮解法归作者维护，除非用户要求修改，否则保留原样。
 
 ## 验证与计划
 
-- 在根目录用 `swift build` 验证构建。用 `swift test --filter LeetCodeTests` 验证库和宏，`swift test --filter LeetCodeAPITests` 离线验证取题。平时只跑指定题或轮次，Swift Testing 用对应 Suite 的菱形或 `swift test --filter 'LT0104/Round2'`，父 Suite 会包含所有轮次。核对实际执行范围，零测试、跳过和仅编译成功都不能算示例通过。
+- 在根目录用 `swift build` 验证构建。用 `swift test --filter LeetCodeTests` 验证库和宏，`swift test --filter LeetCodeAPITests` 离线验证取题，`swift test --filter LeetCodeGeneratorTests` 验证生成器。平时只跑指定题或轮次，Swift Testing 用对应 Suite 的菱形或 `swift test --filter 'LT0104/Round2'`，父 Suite 会包含所有轮次。核对实际执行范围，零测试、跳过和仅编译成功都不能算示例通过。
 - 按需在 `Plans/` 用 Markdown 复选框整理题单。同一份计划按题目身份去重，只链接共享的 `Problem.md` 或平台题目页。不要在计划目录复制题面、测试或草稿。列入计划不触发重刷。明确要求批量重刷时，每道已有题只调用一次生成器，失败后只重试失败项。
 - 区分已准备、本轮示例通过和 LeetCode 已接受。只有平台结果或用户确认能证明已接受。不要拿旧轮次成绩或拉题成功勾选新计划。
 
