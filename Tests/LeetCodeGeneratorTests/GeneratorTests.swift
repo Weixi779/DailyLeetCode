@@ -18,17 +18,17 @@ private func problem(_ template: String? = tree, title: String = "二叉树的�
             swiftTemplate: template, outputParameterIndex: nil)
 }
 
-private func withStore(_ body: (ProblemStore) throws -> Void) throws {
+private func withProblems(_ body: (URL) throws -> Void) throws {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    let store = try ProblemStore(root: directory)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
-    try body(store)
+    try body(directory)
 }
 
 @Test func reuseRefreshAndOfflineRoundsPreserveWork() throws {
-    try withStore { store in
-        let first = try store.create(problem())
-        let local = try #require(try store.local(id: "104"))
+    try withProblems { root in
+        let first = try ProblemGenerator.generate(problem(), in: root)
+        let local = try #require(try LocalProblem.find(id: "104", in: root))
         let shared = local.directory.appendingPathComponent("LT0104+Examples.swift")
         let initial = try String(contentsOf: first.file, encoding: .utf8)
         #expect(initial.contains("@Solution\n    func maxDepth(_ root: TreeNode?) -> Int"))
@@ -37,11 +37,11 @@ private func withStore(_ body: (ProblemStore) throws -> Void) throws {
         try answer.write(to: first.file, atomically: true, encoding: .utf8)
         let examples = try String(contentsOf: shared, encoding: .utf8) + "// personal case\n"
         try examples.write(to: shared, atomically: true, encoding: .utf8)
-        #expect(try store.create(problem()).action == "REUSED")
-        _ = try store.refresh(local, with: problem(title: "新标题"))
-        let updated = try #require(try store.local(id: "104"))
+        #expect(try ProblemGenerator.generate(problem(), in: root).action == "REUSED")
+        _ = try ProblemGenerator.refresh(local, with: problem(title: "新标题"))
+        let updated = try #require(try LocalProblem.find(id: "104", in: root))
         #expect(updated.statement.contains("新标题"))
-        let second = try store.retry(updated)
+        let second = try ProblemGenerator.retry(updated)
         #expect(second.file.lastPathComponent == "LT0104+Round2.swift")
         let source = try String(contentsOf: second.file, encoding: .utf8)
         for file in [first.file, shared, second.file] {
@@ -52,46 +52,50 @@ private func withStore(_ body: (ProblemStore) throws -> Void) throws {
         #expect(source.contains("@Suite\n    struct Round2"))
         #expect(source.contains("unimplemented()"))
         #expect(!source.contains("42"))
-        #expect(try store.retry(updated).file.lastPathComponent == "LT0104+Round3.swift")
+        #expect(try ProblemGenerator.retry(updated).file.lastPathComponent == "LT0104+Round3.swift")
         #expect(try String(contentsOf: first.file, encoding: .utf8) == answer)
         #expect(try String(contentsOf: shared, encoding: .utf8) == examples)
     }
 }
 
-@Test func dailyReusesTheSameRoundAndRejectsMissingFiles() throws {
-    try withStore { store in
-        let first = DailyProblem(date: "2026-12-18", problem: problem())
-        let second = DailyProblem(date: "2026-12-19", problem: problem())
-        #expect(try store.daily(first).action == "CREATED")
-        #expect(try store.daily(first).action == "REUSED")
-        let round = try store.daily(second)
-        #expect(round.file.lastPathComponent == "LT0104+Round2.swift")
-        #expect(try store.daily(second).file == round.file)
-        try FileManager.default.removeItem(at: round.file)
-        #expect(throws: GeneratorError.self) { try store.daily(second) }
+@Test func repeatedGenerationPreservesRoundsWithoutDailyRecords() throws {
+    try withProblems { root in
+        let first = try ProblemGenerator.generate(problem(), in: root)
+        let local = try #require(try LocalProblem.find(id: "0104", in: root))
+        let round = try ProblemGenerator.retry(local)
+        let repeated = try ProblemGenerator.generate(problem(), in: root)
+        #expect(repeated.action == "REUSED")
+        #expect(repeated.file == first.file)
+        #expect(repeated.description.contains("第 104 题已存在"))
+        #expect(repeated.description.contains("RetryProblem"))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: root.path) == ["LT0104"])
+        let files = try FileManager.default.contentsOfDirectory(atPath: local.directory.path)
+        #expect(files.filter { $0.contains("+Round") } == [round.file.lastPathComponent])
+        try FileManager.default.removeItem(at: first.file)
+        #expect(throws: GeneratorError.self) { try ProblemGenerator.generate(problem(), in: root) }
     }
 }
 
 @Test func typeConflictAndChangedSignatureBlockRetry() throws {
-    try withStore { store in
-        let first = try store.create(problem())
-        let local = try #require(try store.local(id: "104"))
+    try withProblems { root in
+        let first = try ProblemGenerator.generate(problem(), in: root)
+        let local = try #require(try LocalProblem.find(id: "104", in: root))
         try "struct LT0104 { struct Round2 {} }".write(to: first.file, atomically: true, encoding: .utf8)
-        #expect(throws: GeneratorError.self) { try store.retry(local) }
+        #expect(throws: GeneratorError.self) { try ProblemGenerator.retry(local) }
         try "struct LT0104 {}".write(to: first.file, atomically: true, encoding: .utf8)
-        _ = try store.refresh(local, with: problem("class Solution { func maxDepth(_ x: Int) -> Int {} }"))
-        let updated = try #require(try store.local(id: "104"))
-        #expect(throws: GeneratorError.self) { try store.retry(updated) }
+        _ = try ProblemGenerator.refresh(local, with: problem("class Solution { func maxDepth(_ x: Int) -> Int {} }"))
+        let updated = try #require(try LocalProblem.find(id: "104", in: root))
+        #expect(throws: GeneratorError.self) { try ProblemGenerator.retry(updated) }
     }
 }
 
 @Test func unsupportedTemplateIsReadableWithoutAPassingTest() throws {
-    try withStore { store in
-        let result = try store.create(problem(nil))
+    try withProblems { root in
+        let result = try ProblemGenerator.generate(problem(nil), in: root)
         #expect(result.file.lastPathComponent == "Problem.md")
         #expect(try String(contentsOf: result.file, encoding: .utf8).contains("题面"))
-        let local = try #require(try store.local(id: "104"))
-        #expect(throws: GeneratorError.self) { try store.retry(local) }
+        let local = try #require(try LocalProblem.find(id: "104", in: root))
+        #expect(throws: GeneratorError.self) { try ProblemGenerator.retry(local) }
     }
 }
 
@@ -140,42 +144,41 @@ private func withStore(_ body: (ProblemStore) throws -> Void) throws {
 }
 
 @Test func incompleteNeighborDoesNotBlockURLLookup() throws {
-    try withStore { store in
-        _ = try store.create(problem())
-        let broken = store.root.appendingPathComponent("LT0999")
+    try withProblems { root in
+        _ = try ProblemGenerator.generate(problem(), in: root)
+        let broken = root.appendingPathComponent("LT0999")
         try FileManager.default.createDirectory(at: broken, withIntermediateDirectories: false)
-        #expect(try store.local(slug: "maximum-depth-of-binary-tree")?.id == "104")
-        #expect(throws: (any Error).self) { try store.local(id: "999") }
+        #expect(try LocalProblem.find(slug: "maximum-depth-of-binary-tree", in: root)?.id == "104")
+        #expect(throws: (any Error).self) { try LocalProblem.find(id: "999", in: root) }
     }
 }
 
-@Test func dailyWithoutTemplateKeepsStatementOnly() throws {
-    try withStore { store in
-        let day = DailyProblem(date: "2026-12-18", problem: problem(nil))
-        let first = try store.daily(day)
-        #expect(first.file.lastPathComponent == "Problem.md")
-        #expect(try store.daily(day).file == first.file)
-        #expect(!FileManager.default.fileExists(atPath: store.root.appendingPathComponent(".daily/2026-12-18").path))
+@Test func reuseWithoutTemplateKeepsStatementOnly() throws {
+    try withProblems { root in
+        let first = try ProblemGenerator.generate(problem(nil), in: root)
+        let repeated = try ProblemGenerator.generate(problem(nil), in: root)
+        #expect(repeated.file == first.file)
+        #expect(repeated.note.contains("仅有题面"))
     }
 }
 
 @Test func roundNamesInsideStringsDoNotReserveTypes() throws {
-    try withStore { store in
-        let first = try store.create(problem())
-        let local = try #require(try store.local(id: "104"))
+    try withProblems { root in
+        let first = try ProblemGenerator.generate(problem(), in: root)
+        let local = try #require(try LocalProblem.find(id: "104", in: root))
         let source = #"struct LT0104 { let note = "Round2" }; struct Other { struct Round2 {} }"#
         try source.write(to: first.file, atomically: true, encoding: .utf8)
-        #expect(try store.retry(local).file.lastPathComponent == "LT0104+Round2.swift")
+        #expect(try ProblemGenerator.retry(local).file.lastPathComponent == "LT0104+Round2.swift")
     }
 }
 
 @Test func listReportsBrokenDirectoriesAndKeepsValidProblems() throws {
-    try withStore { store in
-        _ = try store.create(problem())
-        try FileManager.default.createDirectory(at: store.root.appendingPathComponent("LT0123"),
+    try withProblems { root in
+        _ = try ProblemGenerator.generate(problem(), in: root)
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("LT0123"),
                                                  withIntermediateDirectories: false)
         var skipped = [String]()
-        let items = try store.list { name, _ in skipped.append(name) }
+        let items = try LocalProblem.list(in: root) { name, _ in skipped.append(name) }
         #expect(skipped == ["LT0123"])
         #expect(items.map(\.id) == ["104"])
     }
@@ -187,14 +190,28 @@ private func withStore(_ body: (ProblemStore) throws -> Void) throws {
     #expect(Command.uniqueInputs(inputs) == ["LT0123", "123", link, "88"])
 }
 
-@Test func reuseReportsMissingExamplesForFetchAndDaily() throws {
-    try withStore { store in
-        let daily = DailyProblem(date: "2026-12-18", problem: problem("class Cache { init(_ size: Int) {} }"))
-        _ = try store.daily(daily)
-        #expect(try store.create(daily.problem).note.contains("没有共享示例"))
-        #expect(try store.daily(daily).note.contains("没有共享示例"))
-        let round = DailyProblem(date: "2026-12-19", problem: daily.problem)
-        _ = try store.daily(round)
-        #expect(try store.daily(round).note.contains("没有共享示例"))
+@Test func reuseReportsMissingExamples() throws {
+    try withProblems { root in
+        let design = problem("class Cache { init(_ size: Int) {} }")
+        _ = try ProblemGenerator.generate(design, in: root)
+        let reused = try ProblemGenerator.generate(design, in: root)
+        #expect(reused.note.contains("没有共享示例"))
+        #expect(reused.note.contains("已存在"))
     }
+}
+
+@Test func simultaneousFetchesPublishOneDraft() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let actions = try await withThrowingTaskGroup(of: String.self) { group in
+        for _ in 0..<8 {
+            group.addTask { try ProblemGenerator.generate(problem(), in: root).action }
+        }
+        var actions = [String]()
+        for try await action in group { actions.append(action) }
+        return actions.sorted()
+    }
+    #expect(actions == ["CREATED"] + Array(repeating: "REUSED", count: 7))
+    #expect(try FileManager.default.contentsOfDirectory(atPath: root.path) == ["LT0104"])
 }

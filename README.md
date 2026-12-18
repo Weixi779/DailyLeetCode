@@ -22,7 +22,7 @@ Use a different method name for a second `@Solution` in the same round. The pare
 
 Right-click **LeetCode** in Xcode’s Project navigator. Keep the default selection.
 
-- **DailyProblem** — Click Run for today’s problem on leetcode.cn. Running it again that day reuses the same files.
+- **DailyProblem** — Click Run for today’s problem on leetcode.cn. Existing problems are reported as `REUSED`. Choose RetryProblem for a fresh round.
 - **OpenProblem** — Expand Arguments, click `+`, enter a number such as `104` or a link in the new row, then click Run.
 - **RetryProblem** — Enter a local problem number the same way to create a blank round offline, such as `LT0104+Round2.swift`.
 

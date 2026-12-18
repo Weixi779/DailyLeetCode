@@ -22,14 +22,16 @@
 
 [LeetCodeAPI](../Sources/LeetCodeAPI/LeetCodeClient.swift) 匿名访问力扣中国站，隔离 GraphQL 和 HTML，只返回 [Swift 题目数据](../Sources/LeetCodeAPI/Problem.swift)。题号采用页面展示的正整数 `questionFrontendId`，用 `titleSlug` 核对来源。公开输入与题面中的输出唯一匹配时才采用。没有隐藏用例。
 
-[ProblemStore](../Sources/LeetCodeGenerator/ProblemStore.swift) 统一写入题库。[Template](../Sources/LeetCodeGenerator/Template.swift) 用 SwiftSyntax 提取声明，丢弃远端实现。保留 `Problem.md` 首行的来源链接和末尾 Swift 代码块，供离线查重和重刷使用。
+题目目录本身就是本地题库。按题号直接定位 `LTxxxx/`，按链接查询和列举题目时由 [LocalProblem](../Sources/LeetCodeGenerator/LocalProblem.swift) 读取题面核对来源。[Command](../Sources/LeetCodeGenerator/Command.swift) 负责批量去重和查询每日一题。[ProblemGenerator](../Sources/LeetCodeGenerator/ProblemGenerator.swift) 只负责首刷、追加轮次和刷新题面。
+
+[Template](../Sources/LeetCodeGenerator/Template.swift) 用 SwiftSyntax 提取声明，丢弃远端实现。保留 `Problem.md` 首行的来源链接和末尾 Swift 代码块，供离线查重和重刷使用。
 
 | 操作 | 已有文件如何处理 |
 | --- | --- |
 | fetch | 首次按题生成。缺少可用模板时只保存题面。重复拉取复用原文件，缺少共享示例文件时提示手动确认 |
 | retry | 离线追加空白轮次，保留全部旧解和手写反例。轮次名称冲突或共享验证签名不兼容时停止写入 |
 | refresh | 只替换题面和官方模板。已有 Swift 文件、测试和笔记由作者维护 |
-| daily | 按上海日期核对中国站当日记录。旧题首次命中追加一轮，同日复用 `Problems/.daily/yyyy-MM-dd` 记录的草稿。记录冲突或草稿丢失时报错 |
+| daily | 按上海日期核对中国站当日记录。按普通拉题处理，已有题直接复用并提示，不记录日期或自动追加轮次 |
 | list | 列出有效题目，单独警告无法读取的题目目录 |
 
 批量取题先按题号或链接中的 slug 去重，解析后再按题号和来源合并。单题失败后继续处理其余输入，最后返回非零退出码。可选的 `Plans/` 只存 Markdown 链接和进度，加入计划不触发重刷。

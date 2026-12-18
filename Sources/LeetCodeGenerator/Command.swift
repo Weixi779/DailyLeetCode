@@ -37,24 +37,26 @@ package enum Command {
                 return
             }
             args.removeFirst()
-            let store = try ProblemStore(root: root.appendingPathComponent("Problems"))
+            let problems = root.appendingPathComponent("Problems")
+            guard !problems.isSymbolicLink else { throw GeneratorError("题库目录不能是符号链接") }
+            try FileManager.default.createDirectory(at: problems, withIntermediateDirectories: true)
             let client = LeetCodeClient()
             switch (command, args.count) {
             case ("list", 0):
-                let items = try store.list { name, error in
+                let items = try LocalProblem.list(in: problems) { name, error in
                     FileHandle.standardError.write(Data("WARNING 跳过 \(name) · \(error.localizedDescription)\n".utf8))
                 }
                 for item in items { print(item.name, item.slug, item.directory.path) }
             case ("daily", 0):
                 let daily = try await client.fetchDailyProblem()
-                print(daily.date, try store.daily(daily).description)
+                print(daily.date, try ProblemGenerator.generate(daily.problem, in: problems).description)
             case ("retry", 1), ("refresh", 1):
-                guard let local = try store.local(id: args[0]) else { throw GeneratorError("请先 fetch 该题") }
+                guard let local = try LocalProblem.find(id: args[0], in: problems) else { throw GeneratorError("请先 fetch 该题") }
                 if command == "retry" {
-                    print(try store.retry(local).description)
+                    print(try ProblemGenerator.retry(local).description)
                 } else {
                     let question = try await client.fetchProblem(slug: local.slug)
-                    print(try store.refresh(local, with: question).description)
+                    print(try ProblemGenerator.refresh(local, with: question).description)
                 }
             case ("fetch", _):
                 if args.first == "--file" {
@@ -63,7 +65,7 @@ package enum Command {
                     args = try JSONDecoder().decode([String].self, from: data)
                 }
                 guard !args.isEmpty else { throw GeneratorError(usage) }
-                try await fetch(args, store: store, client: client)
+                try await fetch(args, in: problems, client: client)
             default: throw GeneratorError(usage)
             }
         } catch {
@@ -78,12 +80,12 @@ package enum Command {
             if let url = URL(string: item), let slug = try? LeetCodeClient.slug(from: url) {
                 return seen.insert("slug:" + slug).inserted
             }
-            let key = (try? ProblemStore.name(for: item)).map { "id:" + $0 } ?? "raw:" + item
+            let key = (try? LocalProblem.name(for: item)).map { "id:" + $0 } ?? "raw:" + item
             return seen.insert(key).inserted
         }
     }
 
-    private static func fetch(_ items: [String], store: ProblemStore, client: LeetCodeClient) async throws {
+    private static func fetch(_ items: [String], in root: URL, client: LeetCodeClient) async throws {
         var seen = Set<String>()
         var failures = 0
         for item in uniqueInputs(items) {
@@ -93,14 +95,14 @@ package enum Command {
                 if let url = URL(string: item), url.scheme != nil {
                     let source = try LeetCodeClient.slug(from: url)
                     slug = source
-                    local = try store.local(slug: source)
+                    local = try LocalProblem.find(slug: source, in: root)
                 } else {
                     slug = nil
-                    local = try store.local(id: item)
+                    local = try LocalProblem.find(id: item, in: root)
                 }
                 if let local {
                     guard seen.insert(local.id + "/" + local.slug).inserted else { continue }
-                    print(try store.reuse(local).description)
+                    print(try local.reuse().description)
                     continue
                 }
                 let problem: Problem
@@ -110,7 +112,7 @@ package enum Command {
                     problem = try await client.fetchProblem(id: item)
                 }
                 guard seen.insert(problem.id + "/" + problem.slug).inserted else { continue }
-                print(try store.create(problem).description)
+                print(try ProblemGenerator.generate(problem, in: root).description)
             } catch {
                 failures += 1
                 fail("\(item) · \(error.localizedDescription)")

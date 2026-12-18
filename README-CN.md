@@ -22,7 +22,7 @@
 
 在 Xcode 项目导航器右键根节点 **LeetCode**，保留默认选中项。
 
-- **DailyProblem** 直接点 Run，取中国站每日一题。同一天重复执行会复用当天的文件。
+- **DailyProblem** 直接点 Run，取中国站每日一题。已有题会提示“已存在”并复用原文件。想从空白开始时，点 RetryProblem。
 - **OpenProblem** 展开 Arguments，点 `+`，在新行填题号或链接，如 `104`，点 Run。
 - **RetryProblem** 同样填本地题号，离线生成空白的下一轮，如 `LT0104+Round2.swift`。
 
